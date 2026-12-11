@@ -1,0 +1,53 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python / Backend
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/.next/
+frontend/dist/
+frontend/out/
+npm-debug.log*
+
+# Local databases, logs, backups
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+*.log
+*.bak
+*.dump
+*.sql.gz
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Private notes, agent instructions, and personal learning/audit records (excluded from public repo)
+AGENTS.md
+frontend/AGENTS.md
+APPROVALS.md
+BUG_REPORT.md
+DECISIONS.md
+PROJECT_STATUS.md
+STATUS.md
+TASKS.md
+docs/INTERVIEW_PREPARATION.md
+docs/LEARNING_GUIDE.md
+docs/SCORECARD.md
+docs/TEST_REPORT.md
