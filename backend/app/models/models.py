@@ -116,6 +116,8 @@ class Incident(Base):
         Index("ix_incidents_guest_session_id", "guest_session_id"),
         Index("ix_incidents_asset_id", "asset_id"),
         Index("ix_incidents_problem_id", "problem_id"),
+        Index("ix_incidents_ticket_type", "ticket_type"),
+        Index("ix_incidents_queue_name", "queue_name"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
@@ -130,6 +132,8 @@ class Incident(Base):
     urgency: Mapped[str] = mapped_column(String(30), nullable=False, default="Medium")
     severity: Mapped[str] = mapped_column(String(30), nullable=False, default="Moderate")
     escalation_level: Mapped[str] = mapped_column(String(10), nullable=False, default="L1")
+    ticket_type: Mapped[str] = mapped_column(String(24), nullable=False, default="Incident")
+    queue_name: Mapped[str] = mapped_column(String(60), nullable=False, default="General L1")
     status: Mapped[str] = mapped_column(String(30), nullable=False, default="Open")
 
     reporter_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)

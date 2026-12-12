@@ -49,9 +49,9 @@ export default function HomePage({ onLaunchWorkspace, onOpenAi }) {
             </div>
             <h1 className="hero-title">From incident to resolution.</h1>
             <p className="hero-sub">
-              A practical workspace for IT support, live diagnostics, AI triage, and service analytics.
-              Investigate incidents, run safe public website DNS/HTTP/TLS checks,
-              and track SLA performance in a private guest workspace.
+              A modern IT Help Desk for technician queues, service requests, live diagnostics, AI triage,
+              and SLA analytics. Practise with 26 realistic tickets, run safe public website DNS/HTTP/TLS
+              checks, and export clean CSV reports in a private guest workspace.
             </p>
             <div className="hero-ctas">
               <button
@@ -71,9 +71,9 @@ export default function HomePage({ onLaunchWorkspace, onOpenAi }) {
             <div className="pillar-row">
               <Ticket size={20} color="#C9F5AD" style={{ flexShrink: 0, marginTop: 2 }} />
               <div>
-                <strong style={{ color: "var(--cloud-white)" }}>Structured Incident Lifecycle</strong>
+                <strong style={{ color: "var(--cloud-white)" }}>Help Desk Queues &amp; Lifecycle</strong>
                 <div style={{ fontSize: "0.86rem", color: "var(--silver-sage)" }}>
-                  Enforces <span className="mono">Open → Assigned → In Progress → Resolved → Closed</span> with SLA tracking.
+                  Technician queues, Service Requests, L1/L2 escalation, and <span className="mono">Open → Closed</span> SLA tracking.
                 </div>
               </div>
             </div>

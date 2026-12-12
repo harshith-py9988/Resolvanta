@@ -2,7 +2,7 @@
 
 import os
 from functools import lru_cache
-from urllib.parse import quote_plus
+from urllib.parse import quote
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -108,8 +108,8 @@ class Settings(BaseSettings):
     def sqlalchemy_database_url(self) -> str:
         if self.DATABASE_URL_OVERRIDE:
             return self.DATABASE_URL_OVERRIDE
-        user = quote_plus(self.DB_USER)
-        pwd = quote_plus(self.DB_PASSWORD)
+        user = quote(self.DB_USER, safe="")
+        pwd = quote(self.DB_PASSWORD, safe="")
         return f"mysql+pymysql://{user}:{pwd}@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}?charset=utf8mb4"
 
 

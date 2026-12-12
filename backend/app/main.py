@@ -1,12 +1,10 @@
 """Resolvanta FastAPI Application Entrypoint."""
 
 from contextlib import asynccontextmanager
-from pathlib import Path
 
 from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -55,7 +53,7 @@ async def lifespan(app: FastAPI):
 def create_app(*, staff_login: bool = False) -> FastAPI:
     app = FastAPI(
         title="Resolvanta — IT Operations, Service Management & Live Diagnostics API",
-        version="2.0.0",
+        version="2.5.0",
         docs_url="/docs" if settings.ENABLE_DOCS else None,
         redoc_url="/redoc" if settings.ENABLE_DOCS else None,
         openapi_url="/openapi.json" if settings.ENABLE_DOCS else None,
@@ -90,13 +88,13 @@ def create_app(*, staff_login: bool = False) -> FastAPI:
 
     @app.get("/health", tags=["System"])
     def health_check():
-        return {"status": "ok", "service": "Resolvanta API", "version": "2.0.0"}
+        return {"status": "ok", "service": "Resolvanta API", "version": "2.5.0"}
 
     @app.get("/health/ready", tags=["System"])
     def readiness_check(db: Session = Depends(get_db)):
         try:
             db.execute(text("SELECT 1"))
-            return {"status": "ready", "database": "connected", "version": "2.0.0"}
+            return {"status": "ready", "database": "connected", "version": "2.5.0"}
         except SQLAlchemyError:
             return JSONResponse(
                 status_code=503,
@@ -112,20 +110,6 @@ def create_app(*, staff_login: bool = False) -> FastAPI:
             content={"detail": "An unexpected server error occurred.", "request_id": req_id},
         )
 
-
-    _DIST_DIR = Path(__file__).resolve().parents[2] / "frontend" / "dist"
-    if (_DIST_DIR / "assets").is_dir():
-        app.mount("/assets", StaticFiles(directory=str(_DIST_DIR / "assets")), name="frontend-assets")
-
-
-    @app.get("/{full_path:path}", include_in_schema=False)
-    def serve_spa(full_path: str):
-        if full_path.startswith(("api/", "docs", "redoc", "openapi.json", "health")):
-            return JSONResponse(status_code=404, content={"detail": "Not found."})
-        index_file = _DIST_DIR / "index.html"
-        if index_file.is_file():
-            return FileResponse(str(index_file))
-        return JSONResponse(status_code=404, content={"detail": "Not found."})
 
     return app
 

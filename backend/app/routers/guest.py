@@ -69,52 +69,78 @@ def cleanup_expired_guest_data(db: Session) -> int:
 
 
 def _seed_guest_samples(db: Session, guest_hash: str, guest_user: User) -> None:
+    """Seed 26 synthetic help desk practice tickets across queues, SLAs, and ticket types."""
     now = datetime.now(UTC)
-    sla_high = db.query(SLAPolicy).filter(SLAPolicy.priority == "High").first()
-    sla_med = db.query(SLAPolicy).filter(SLAPolicy.priority == "Medium").first()
+    slas = {s.priority: s for s in db.query(SLAPolicy).all()}
     short_id = guest_hash[:24].upper()
-    samples = [
-        Incident(
-            ticket_number=f"GST-{short_id}-01",
-            guest_session_id=guest_hash,
-            title="Unable to access websites despite being connected to Wi-Fi",
-            description="Connected to office Wi-Fi with full signal, but browser shows DNS_PROBE_FINISHED_NXDOMAIN.",
-            category="Network Connectivity",
-            subcategory="DNS",
-            priority="High",
-            impact="High",
-            urgency="Medium",
-            severity="Major",
-            escalation_level="L1",
-            status="Open",
-            reporter_id=guest_user.id,
-            sla_policy_id=sla_high.id if sla_high else None,
-            due_at=now + timedelta(hours=8),
-        ),
-        Incident(
-            ticket_number=f"GST-{short_id}-02",
-            guest_session_id=guest_hash,
-            title="Workstation receives 169.254.x.x APIPA address",
-            description="Ethernet port shows No Internet and cannot reach default gateway.",
-            category="Network Connectivity",
-            subcategory="DHCP",
-            priority="Medium",
-            impact="Medium",
-            urgency="Medium",
-            severity="Moderate",
-            escalation_level="L1",
-            status="Resolved",
-            reporter_id=guest_user.id,
-            sla_policy_id=sla_med.id if sla_med else None,
-            due_at=now - timedelta(hours=2) + timedelta(hours=sla_med.resolution_hours if sla_med else 24),
-            troubleshooting_notes="Checked ipconfig /all and DHCP scope exhaustion on VLAN 20.",
-            root_cause="DHCP scope on VLAN 20 was exhausted by stale 7-day leases.",
-            resolution_summary="Reclaimed expired leases and ran ipconfig /renew.",
-            created_at=now - timedelta(hours=2),
-            resolved_at=now - timedelta(hours=1),
-        ),
+
+    # 26 synthetic Project 1 help desk tickets (Email, VPN, Network, Hardware, Permissions, Apps)
+    specs = [
+        ("Unable to access websites despite being connected to Wi-Fi", "Connected to office Wi-Fi with full signal, but browser shows DNS_PROBE_FINISHED_NXDOMAIN.", "Network Connectivity", "DNS", "High", "High", "Medium", "Major", "L1", "Incident", "VPN & Network", "Open", 8, 0, "", "", ""),
+        ("Workstation receives 169.254.x.x APIPA address", "Ethernet port shows No Internet and cannot reach default gateway.", "Network Connectivity", "DHCP", "Medium", "Medium", "Medium", "Moderate", "L1", "Incident", "VPN & Network", "Resolved", 24, 2, "Checked ipconfig /all and DHCP scope exhaustion on VLAN 20.", "DHCP scope on VLAN 20 was exhausted by stale 7-day leases.", "Reclaimed expired leases and ran ipconfig /renew."),
+        ("Outlook desktop client stuck on Trying to connect", "User receives new emails on mobile webmail, but desktop Outlook has not synced for 3 hours.", "Email & Collaboration", "Outlook Sync", "High", "High", "Medium", "Major", "L1", "Incident", "Email & Collaboration", "In Progress", 8, 3, "Verified OWA works; checking OST cache and credential manager.", "", ""),
+        ("Network printer on Floor 3 showing Offline for all staff", "Print jobs stay in queue and device displays offline status on Windows print server.", "Hardware & Peripherals", "Printer", "High", "High", "Medium", "Major", "L1", "Incident", "Hardware & Requests", "Assigned", 8, 1, "Confirmed printer responds to ping; checking spooler service.", "", ""),
+        ("VPN disconnects every 10 minutes on home broadband", "Corporate VPN client drops with TLS handshake timeout while on home Wi-Fi.", "Network Connectivity", "VPN", "High", "Medium", "High", "Major", "L2", "Incident", "L2 Escalated", "In Progress", 8, 4, "Tested UDP vs TCP fallback; MTU packet fragmentation suspected.", "", ""),
+        ("New joiner laptop and docking station setup request", "Onboarding ticket for replacement laptop, USB-C dock, and dual-monitor cable kit.", "Hardware & Peripherals", "Laptop Provisioning", "Medium", "Medium", "Medium", "Moderate", "L1", "Service Request", "Hardware & Requests", "Open", 24, 5, "", "", ""),
+        ("Shared Finance folder access permission request", "Finance analyst needs read/write access to \\\\fileserver\\Finance-FY26 after manager approval.", "Access & Permissions", "Shared Drive", "Medium", "Medium", "Low", "Moderate", "L1", "Service Request", "Permissions & Access", "Waiting for user", 24, 6, "Waiting for department manager confirmation in ticket comments.", "", ""),
+        ("MFA push notification not arriving on mobile device", "User replaced phone and cannot complete Microsoft 365 MFA login.", "Access & Permissions", "MFA Reset", "High", "High", "Medium", "Major", "L1", "Incident", "Permissions & Access", "Open", 8, 1, "", "", ""),
+        ("Slow Wi-Fi throughput in Conference Room B", "Video calls freeze and packet loss spikes above 12% during team standup.", "Network Connectivity", "Wi-Fi", "Medium", "Medium", "Medium", "Moderate", "L1", "Incident", "VPN & Network", "Assigned", 24, 5, "Checking 2.4GHz vs 5GHz AP channel congestion.", "", ""),
+        ("External customer emails bouncing with 550 5.7.1 relay error", "Outbound emails to partner domain bounce back immediately.", "Email & Collaboration", "Mail Delivery", "Critical", "High", "High", "Critical", "L2", "Incident", "L2 Escalated", "In Progress", 4, 2, "Checking SPF/DKIM alignment and outbound connector logs.", "", ""),
+        ("Request Microsoft Visio license for Operations Lead", "Standard software license request for diagramming and network topology charts.", "Software & Applications", "Software License", "Low", "Low", "Medium", "Minor", "L1", "Service Request", "Hardware & Requests", "Closed", 72, 18, "Verified manager approval and available license pool.", "Approved standard software request.", "Assigned Visio Plan 2 license and confirmed activation."),
+        ("CRM web portal returning HTTP 502 Bad Gateway", "Multiple sales agents report 502 error when opening customer records.", "Software & Applications", "Web App", "Critical", "High", "High", "Critical", "L2", "Incident", "L2 Escalated", "Open", 4, 1, "", "", ""),
+        ("Windows C: drive showing less than 500 MB free space", "System update fails and Temp folder has grown to 42 GB.", "Hardware & Peripherals", "Disk Space", "Medium", "Medium", "Medium", "Moderate", "L1", "Incident", "General L1", "Resolved", 24, 8, "Inspected WinSxS and user Temp directories.", "Orphaned installer logs filled C:\\Windows\\Temp.", "Cleared 38 GB of stale temp logs and verified Windows Update."),
+        ("Keyboard backlight and Fn keys unresponsive after BIOS update", "Function keys stopped working on ThinkPad after overnight firmware patch.", "Hardware & Peripherals", "Firmware", "Low", "Low", "Low", "Minor", "L1", "Incident", "Hardware & Requests", "Open", 72, 9, "", "", ""),
+        ("Password reset and account unlock after 5 failed attempts", "User locked out of Active Directory after returning from leave.", "Access & Permissions", "Account Lockout", "High", "Medium", "High", "Major", "L1", "Incident", "Permissions & Access", "Closed", 8, 10, "Verified employee identity via callback.", "Cached old password on mobile mail app triggered AD lockout.", "Unlocked AD account, reset password, and cleared mobile cache."),
+        ("Request access to Jira Service Management project", "QA engineer needs developer role in the Support Portal Jira board.", "Access & Permissions", "App Access", "Low", "Low", "Medium", "Minor", "L1", "Service Request", "Permissions & Access", "Resolved", 72, 12, "Confirmed team lead sign-off.", "Standard onboarding permission request.", "Added user to jsm-support-qa group."),
+        ("Audio crackling on USB headset during Teams calls", "Voice breaks up after 15 minutes when USB hub is connected.", "Hardware & Peripherals", "Audio", "Low", "Medium", "Low", "Minor", "L1", "Incident", "General L1", "Waiting for user", 72, 14, "Asked user to test direct USB-A port bypassing dock.", "", ""),
+        ("Shared calendar permissions missing in Outlook Web", "Executive assistant cannot view manager calendar invites.", "Email & Collaboration", "Calendar", "Medium", "Medium", "Medium", "Moderate", "L1", "Incident", "Email & Collaboration", "Assigned", 24, 7, "Checking Delegate/Reviewer permission flags.", "", ""),
+        ("Database reporting query timing out after 30 seconds", "Monthly SLA export page hangs when filtering 90-day range.", "Software & Applications", "Database", "High", "High", "Medium", "Major", "L2", "Incident", "L2 Escalated", "Assigned", 8, 4, "Capturing slow query plan and missing composite index.", "", ""),
+        ("Request ergonomic vertical mouse and laptop stand", "Workplace ergonomics hardware request for remote workstation.", "Hardware & Peripherals", "Accessories", "Low", "Low", "Low", "Minor", "L1", "Service Request", "Hardware & Requests", "Open", 72, 20, "", "", ""),
+        ("Browser shows Your connection is not private on internal wiki", "TLS certificate expired on internal staging portal.", "Network Connectivity", "SSL/TLS", "High", "High", "Medium", "Major", "L2", "Incident", "L2 Escalated", "Resolved", 8, 11, "Inspected X.509 cert expiry date.", "Intermediate certificate renewal job failed.", "Renewed TLS certificate and verified HTTPS chain."),
+        ("CSV export opens with garbled characters in Excel", "UTF-8 BOM missing when opening downloaded support reports.", "Software & Applications", "Reporting", "Low", "Low", "Medium", "Minor", "L1", "Incident", "General L1", "Closed", 72, 24, "Reproduced in Excel 365.", "Missing UTF-8 BOM header on legacy export.", "Enabled UTF-8 BOM and verified clean column rendering."),
+        ("Two-monitor extended display reverts to mirror mode on wake", "DisplayPort MST hub drops second monitor after sleep.", "Hardware & Peripherals", "Display", "Medium", "Medium", "Low", "Moderate", "L1", "Incident", "Hardware & Requests", "In Progress", 24, 6, "Updating Intel GPU and dock DisplayLink drivers.", "", ""),
+        ("Distribution list hr-alerts@company.local missing new staff", "Two new HR coordinators are not receiving policy alerts.", "Email & Collaboration", "Distribution List", "Medium", "Low", "High", "Moderate", "L1", "Service Request", "Email & Collaboration", "Resolved", 24, 15, "Checked group membership in directory.", "HR coordinators omitted during onboarding batch.", "Added both accounts to hr-alerts distribution list."),
+        ("SSH jump host connection refused on port 22", "On-call engineer cannot reach staging bastion after maintenance window.", "Network Connectivity", "SSH / Firewall", "High", "Medium", "High", "Major", "L2", "Incident", "L2 Escalated", "Open", 8, 2, "", "", ""),
+        ("Request guest Wi-Fi voucher batch for client workshop", "Need 15 temporary 24-hour guest Wi-Fi passes for Tuesday training.", "Network Connectivity", "Guest Wi-Fi", "Low", "Low", "Medium", "Minor", "L1", "Service Request", "VPN & Network", "Closed", 72, 22, "Generated time-limited guest vouchers.", "Scheduled client workshop request.", "Issued 15 24-hour guest Wi-Fi passes."),
     ]
-    for inc in samples:
+
+    for idx, spec in enumerate(specs, start=1):
+        (
+            title, desc, cat, subcat, prio, imp, urg, sev, esc, ttype, qname,
+            st, sla_hrs, age_hrs, t_notes, r_cause, res_sum,
+        ) = spec
+        sla = slas.get(prio)
+        created = now - timedelta(hours=age_hrs)
+        due = created + timedelta(hours=sla.resolution_hours if sla else sla_hrs)
+        resolved_at = (now - timedelta(hours=max(1, age_hrs // 2))) if st in ("Resolved", "Closed") else None
+        closed_at = (now - timedelta(minutes=30)) if st == "Closed" else None
+        inc = Incident(
+            ticket_number=f"GST-{short_id}-{idx:02d}",
+            guest_session_id=guest_hash,
+            title=title,
+            description=desc,
+            category=cat,
+            subcategory=subcat,
+            priority=prio,
+            impact=imp,
+            urgency=urg,
+            severity=sev,
+            escalation_level=esc,
+            ticket_type=ttype,
+            queue_name=qname,
+            status=st,
+            reporter_id=guest_user.id,
+            sla_policy_id=sla.id if sla else None,
+            due_at=due,
+            troubleshooting_notes=t_notes,
+            root_cause=r_cause,
+            resolution_summary=res_sum,
+            verification_notes="Verified with reporter." if st == "Closed" else "",
+            satisfaction_rating=5 if st == "Closed" else None,
+            created_at=created,
+            resolved_at=resolved_at,
+            closed_at=closed_at,
+        )
         db.add(inc)
         db.flush()
         db.add(
@@ -124,7 +150,7 @@ def _seed_guest_samples(db: Session, guest_hash: str, guest_user: User) -> None:
                 from_status=None,
                 to_status=inc.status,
                 action="GUEST_SEEDED",
-                note="Initial isolated guest workspace incident.",
+                note=f"Seeded {ttype} in {qname} queue.",
             )
         )
 

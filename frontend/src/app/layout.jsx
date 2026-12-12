@@ -7,11 +7,13 @@ import "@fontsource/dm-sans/700.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "../styles.css";
+import { ThemeProvider } from "../components/ThemeProvider";
+import { QueryProvider } from "../components/QueryProvider";
 
 export const metadata = {
-  title: "Resolvanta — IT Service Desk, Live Diagnostics & Incident Management",
+  title: "Resolvanta — IT Help Desk, Ticketing Queues & Live Diagnostics",
   description:
-    "Simple, secure IT Service Desk for incident management, live website checks (DNS, SSL/TLS, HTTP), Knowledge Base runbooks, and SLA analytics.",
+    "Modern IT Help Desk and Service Management platform with technician queues, SLA tracking, safe public website checks, Knowledge Base, and Resolve AI.",
   icons: {
     icon: "/favicon.svg",
   },
@@ -20,7 +22,11 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <ThemeProvider>
+          <QueryProvider>{children}</QueryProvider>
+        </ThemeProvider>
+      </body>
     </html>
   );
 }

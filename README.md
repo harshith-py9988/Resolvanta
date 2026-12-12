@@ -1,10 +1,10 @@
 # Resolvanta — IT Service Desk, Incident Management & Live Diagnostics
 
-**Resolvanta (v2.0.0)** is a local-first, privacy-focused IT Service Desk, Incident Management, Public Website Diagnostics, Knowledge Base, and SLA Analytics platform built with **Next.js (App Router)**, **FastAPI**, and **MariaDB/SQLite**.
+**Resolvanta (v2.5.0)** is a local-first, privacy-focused IT Help Desk, Ticketing Queue, Public Website Diagnostics, Knowledge Base, and SLA Analytics platform built with **Next.js (App Router, TypeScript, Tailwind CSS, Radix UI, TanStack Table, Recharts)**, **FastAPI**, and **TiDB/MariaDB/SQLite**.
 
 ## Key Features
-- **Login-Free Guest Workspace**: Visitors launch `/workspace` through a **Cloudflare Turnstile** security check and get an isolated anonymous guest session with `HttpOnly` cookies and `X-CSRF-Token` protection.
-- **Incident Management**: Full lifecycle (`Open -> Assigned -> In Progress -> Waiting for user -> Resolved -> Closed`, plus `Reopen`), `Impact x Urgency` priority matrix, SLA pause/breach tracking, escalation levels (`L1/L2/L3`), and formula-safe CSV export.
+- **Login-Free Guest Workspace**: Visitors launch `/workspace` through a **Cloudflare Turnstile** security check and get an isolated anonymous guest session with `HttpOnly` cookies, `X-CSRF-Token` protection, and 26 realistic practice tickets.
+- **Complete Help Desk & Queues**: Supports `Incident` and `Service Request` ticket types, 6 technician queues (`General L1`, `Email & Collaboration`, `VPN & Network`, `Hardware & Requests`, `Permissions & Access`, `L2 Escalated`), `Impact x Urgency` priority matrix, SLA pause/breach tracking, `L1/L2/L3` escalation, and formula-safe CSV portfolio export.
 - **Public Website Diagnostics**: Read-only DNS, HTTP, TLS certificate, and redirect checks on validated public websites inside an isolated worker (`10s` timeout, `1 MB` limit, `5` redirects max) with SSRF, DNS-rebinding, and private-IP blocking.
 - **Resolve AI & Knowledge Base**: Searchable Windows, Linux, and Networking troubleshooting guides, log analysis with secret redaction, and AI-assisted triage using Local KB by default, with optional OpenRouter or Google Gemini free-tier integration.
 - **Service Operations & Analytics**: Problem and change tracking, fictional IT asset inventory, service dependency map, workflow rules, observability, and SQL-backed SLA metrics.

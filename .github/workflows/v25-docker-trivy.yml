@@ -1,0 +1,104 @@
+name: Resolvanta v2.5.0 Docker & Trivy Verification
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "feat/**"
+
+permissions:
+  contents: read
+
+jobs:
+  docker-build-trivy-and-smoke:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: ci_root_password
+          MARIADB_DATABASE: resolvanta_ci
+          MARIADB_USER: resolvanta_ci
+          MARIADB_PASSWORD: ci_user_password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+
+      - name: Build single-service Docker image
+        run: docker build -t resolvanta:v2.5.0-ci .
+
+      - name: Start container against ephemeral MariaDB and verify startup + memory
+        run: |
+          docker run -d --name resolvanta-ci \
+            --network host \
+            -e PORT=10000 \
+            -e APP_ENV=production \
+            -e RENDER=true \
+            -e DEBUG=false \
+            -e ENABLE_DOCS=false \
+            -e SECURE_COOKIES=true \
+            -e SECRET_KEY="ci-secret-key-at-least-32-characters-long" \
+            -e DB_HOST=127.0.0.1 \
+            -e DB_PORT=3306 \
+            -e DB_USER=resolvanta_ci \
+            -e DB_PASSWORD=ci_user_password \
+            -e DB_NAME=resolvanta_ci \
+            -e DB_SSL_ENABLED=false \
+            -e CORS_ALLOW_ORIGINS="https://resolvanta.onrender.com" \
+            -e PRIVATE_LAB_PUBLIC_ENABLED=false \
+            -e MONITORING_ENABLED=false \
+            -e AI_EXTERNAL_ENABLED=false \
+            -e TURNSTILE_ENABLED=true \
+            resolvanta:v2.5.0-ci
+
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:10000/health >/dev/null 2>&1; then
+              break
+            fi
+            sleep 2
+          done
+
+          curl -fsS http://127.0.0.1:10000/health
+          curl -fsS http://127.0.0.1:10000/health/ready
+          LAB_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:10000/api/lab/scenarios)
+          echo "LAB_STATUS=$LAB_CODE"
+          test "$LAB_CODE" = "403"
+          docker stats --no-stream resolvanta-ci
+          docker rm -f resolvanta-ci
+
+      - name: Run Trivy vulnerability scan on Docker image
+        id: trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: resolvanta:v2.5.0-ci
+          format: json
+          output: trivy-results.json
+          exit-code: "0"
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: CRITICAL,HIGH
+
+      - name: Enforce Trivy gate and emit CVE annotations
+        run: |
+          python3 - <<'EOF'
+          import json
+          with open("trivy-results.json") as f:
+              data = json.load(f)
+          vulns = []
+          for res in data.get("Results", []):
+              for v in res.get("Vulnerabilities", []):
+                  vulns.append(f"{v.get('Severity')} {v.get('VulnerabilityID')} {v.get('PkgName')} ({v.get('InstalledVersion')} -> {v.get('FixedVersion')}) in {res.get('Target')} [{v.get('PkgPath', '')}]")
+          for item in vulns[:15]:
+              print(f"::error::{item}")
+          if vulns:
+              raise SystemExit(f"Found {len(vulns)} fixable CRITICAL/HIGH CVEs")
+          print("Trivy scan clean: 0 fixable CRITICAL/HIGH CVEs")
+          EOF

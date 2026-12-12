@@ -1,5 +1,14 @@
 # Changelog — Resolvanta
 
+## 2026-12-12 | v2.5.0 independent release audit
+
+Fixed v2.5.0 queue validation, version consistency, database credential encoding, workspace accessibility and deployment configuration. Retired the obsolete backend Vite fallback.
+
+## v2.5.0 — Advanced Secure Help Desk Redesign
+- **Help Desk Queues & Service Requests**: Added 6 technician queues (`General L1`, `Email & Collaboration`, `VPN & Network`, `Hardware & Requests`, `Permissions & Access`, `L2 Escalated`), `Incident` vs `Service Request` ticket types, and Alembic migration `2500010001`.
+- **26 Practice Tickets & Portfolio CSV Export**: Seeded 26 realistic help desk tickets per isolated guest session and added `Ticket Type`, `Queue`, and `Resolution Summary` columns to CSV exports.
+- **Modern Frontend Stack**: Added gradual TypeScript, Tailwind CSS, Radix UI / shadcn-style primitives, TanStack Table sorting, Zod validation, Recharts analytics charts, Light/Dark theme toggle, and Vitest tests.
+
 ## v2.0.0 — Secure Workspace Entry, Next.js Migration & Public Diagnostics
 - **Secure Workspace Entry**: Added Cloudflare Turnstile verification (`POST /api/guest/session`) with atomic replay prevention, 5-minute token expiry, hostname/action checks, and fail-closed production defaults.
 - **Next.js App Router Frontend**: Migrated the frontend to Next.js 16.5.1 with same-origin `/api/*` and `/health` rewrites to FastAPI, grouped workspace navigation, command palette, skeleton loading, and mobile-responsive drawer.

@@ -9,7 +9,7 @@ RUN npm ci
 COPY frontend/ ./
 ENV BACKEND_INTERNAL_URL=http://127.0.0.1:8000
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN npm run build
+RUN npm run build && npm prune --omit=dev
 
 FROM python:3.11-slim AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -20,10 +20,14 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
+
 COPY --from=frontend-builder /usr/local/bin/node /usr/local/bin/node
 
 COPY backend/requirements.txt /app/backend/requirements.txt
-RUN pip install --no-cache-dir -r /app/backend/requirements.txt
+RUN pip install --no-cache-dir -r /app/backend/requirements.txt \
+    && python -m pip uninstall -y pip \
+    && rm -rf /usr/local/lib/python3.11/ensurepip /usr/local/lib/python3.11/site-packages/setuptools*
 
 COPY backend /app/backend
 COPY --from=frontend-builder /app/frontend/package.json /app/frontend/package.json
@@ -35,5 +39,7 @@ COPY --from=frontend-builder /app/frontend/node_modules /app/frontend/node_modul
 COPY docker-entrypoint.sh /app/docker-entrypoint.sh
 RUN sed -i 's/\r$//' /app/docker-entrypoint.sh && chmod +x /app/docker-entrypoint.sh
 
+RUN useradd --system --create-home resolvanta && chown -R resolvanta /app/frontend/.next
+USER resolvanta
 EXPOSE 10000
 CMD ["/bin/sh", "/app/docker-entrypoint.sh"]

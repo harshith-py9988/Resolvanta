@@ -367,6 +367,8 @@ def export_incidents_csv(
     writer.writerow(
         [
             "Ticket Number",
+            "Ticket Type",
+            "Queue",
             "Title",
             "Category",
             "Subcategory",
@@ -384,11 +386,14 @@ def export_incidents_csv(
             "Closed At",
             "Reopened Count",
             "Root Cause",
+            "Resolution Summary",
         ]
     )
     for inc in incidents:
         row = [
             inc.ticket_number,
+            inc.ticket_type or "Incident",
+            inc.queue_name or "General L1",
             inc.title,
             inc.category,
             inc.subcategory,
@@ -406,6 +411,7 @@ def export_incidents_csv(
             inc.closed_at.isoformat() if inc.closed_at else "",
             inc.reopened_count,
             inc.root_cause,
+            inc.resolution_summary,
         ]
         writer.writerow([sanitize_csv_cell(col) for col in row])
 

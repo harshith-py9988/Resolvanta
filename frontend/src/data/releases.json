@@ -1,6 +1,26 @@
 {
-  "currentVersion": "2.0.0",
+  "currentVersion": "2.5.0",
   "releases": [
+    {
+      "version": "2.5.0",
+      "date": "2026-12-12",
+      "title": "Help Desk Queues, Service Requests, 26 Practice Tickets & Light/Dark UI",
+      "new_features": [
+        "Added 6 technician queues (General L1, Email & Collaboration, VPN & Network, Hardware & Requests, Permissions & Access, L2 Escalated) and Service Request vs Incident ticket types.",
+        "Seeded 26 realistic help desk practice tickets per guest workspace covering Outlook, printers, Wi-Fi, VPN, MFA, hardware requests, and permissions.",
+        "Upgraded ticket lists with TanStack Table sorting, Zod-validated ticket forms, Recharts analytics charts, and a Light/Dark theme switcher."
+      ],
+      "improvements": [
+        "Gradual TypeScript, Tailwind CSS, and Radix UI / shadcn-style component integration with keyboard-accessible queue filters and ticket sorting.",
+        "Added Ticket Type, Queue, and Resolution Summary columns to sanitized CSV portfolio exports."
+      ],
+      "bug_fixes": [
+        "Auto-routes L2 and L3 escalations to the L2 Escalated queue."
+      ],
+      "security_updates": [
+        "Added Alembic migration 2500010001 preserving existing TiDB/MariaDB records, with full CSRF, SSRF, and Turnstile protections intact."
+      ]
+    },
     {
       "version": "2.0.0",
       "date": "2026-12-11",

@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
+import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { apiRequest } from "../api";
 
 export default function AnalyticsPage() {
@@ -134,8 +135,37 @@ export default function AnalyticsPage() {
 
       <div className="form-grid">
         <div className="card">
+          <h3 style={{ marginTop: 0 }}>Tickets by Category</h3>
+          <div style={{ width: "100%", height: 220 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={data.by_category || []}>
+                <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                <Tooltip />
+                <Bar dataKey="count" fill="#7ADCC4" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+        <div className="card">
+          <h3 style={{ marginTop: 0 }}>Tickets by Priority</h3>
+          <div style={{ width: "100%", height: 220 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={data.by_priority || []}>
+                <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                <Tooltip />
+                <Bar dataKey="count" fill="#C9F5AD" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+
+      <div className="form-grid">
+        <div className="card">
           <h3 style={{ marginTop: 0 }}>Incidents by Category</h3>
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table>
               <thead>
                 <tr><th>Category</th><th>Count</th></tr>
@@ -151,7 +181,7 @@ export default function AnalyticsPage() {
 
         <div className="card">
           <h3 style={{ marginTop: 0 }}>Incidents by Priority</h3>
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table>
               <thead>
                 <tr><th>Priority</th><th>Count</th></tr>
@@ -167,7 +197,7 @@ export default function AnalyticsPage() {
 
         <div className="card">
           <h3 style={{ marginTop: 0 }}>Monthly Trends</h3>
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table>
               <thead>
                 <tr><th>Month</th><th>Incidents</th></tr>
@@ -183,7 +213,7 @@ export default function AnalyticsPage() {
 
         <div className="card">
           <h3 style={{ marginTop: 0 }}>Support Engineer Performance</h3>
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table>
               <thead>
                 <tr><th>Engineer</th><th>Assigned</th><th>Resolved</th></tr>
@@ -221,7 +251,7 @@ export default function AnalyticsPage() {
           <div className="form-grid">
             <div>
               <h4 style={{ margin: "0 0 8px" }}>SLA Breach Risk (Active Tickets)</h4>
-              <div className="table-wrap">
+              <div className="table-wrap" tabIndex={0}>
                 <table>
                   <thead>
                     <tr><th>Ticket</th><th>Remaining</th><th>Est. MTTR</th><th>Risk</th></tr>
@@ -251,7 +281,7 @@ export default function AnalyticsPage() {
                   All active incident categories have published Knowledge Base coverage.
                 </p>
               ) : (
-                <div className="table-wrap">
+                <div className="table-wrap" tabIndex={0}>
                   <table>
                     <thead>
                       <tr><th>Category</th><th>Incidents</th><th>KB Articles</th></tr>

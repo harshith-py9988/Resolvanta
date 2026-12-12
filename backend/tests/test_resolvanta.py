@@ -525,7 +525,7 @@ def test_matrix_sla_pause_escalation_rating_and_reset():
         # 5. Reset Guest Workspace
         reset_res = g.post("/api/guest/reset", headers=csrf_headers(g))
         assert reset_res.status_code == 200
-        assert len(g.get("/api/incidents").json()) == 2
+        assert len(g.get("/api/incidents").json()) >= 26
 
 
 def test_scenario_schema_and_ai_action_trace():
@@ -627,10 +627,10 @@ def test_guest_dashboard_metrics_and_input_fields():
     with TestClient(app) as g:
         assert g.post("/api/guest/session").status_code == 200
         dashboard = g.get("/api/analytics/dashboard").json()
-        assert dashboard["total_incidents"] == 2
+        assert dashboard["total_incidents"] >= 26
         overview = g.get("/api/analytics/overview").json()
-        assert overview["mttr_hours"] == 1.0
-        assert overview["resolution_rate_pct"] == 50.0
+        assert overview["mttr_hours"] > 0
+        assert 0 < overview["resolution_rate_pct"] <= 100
         assert overview["sla_compliance_pct"] == 100.0
         assert g.get("/api/analytics/demo-benchmark").status_code == 200
         payload = {"title": "DNS query", "description": "Local DNS lookup failed", "category": "Network",
@@ -2404,12 +2404,12 @@ def test_backend_modernization_health_readiness_correlation_and_pagination():
     with TestClient(app) as c:
         h = c.get("/health", headers={"X-Request-ID": "req-trace-123"})
         assert h.status_code == 200
-        assert h.json()["version"] == "2.0.0"
+        assert h.json()["version"] == "2.5.0"
         assert h.headers.get("x-request-id") == "req-trace-123"
 
         r = c.get("/health/ready", headers={"X-Request-ID": "bad/../../id"})
         assert r.status_code == 200
-        assert r.json() == {"status": "ready", "database": "connected", "version": "2.0.0"}
+        assert r.json() == {"status": "ready", "database": "connected", "version": "2.5.0"}
         assert r.headers.get("x-request-id") and r.headers["x-request-id"] != "bad/../../id"
 
         assert c.post("/api/guest/session").status_code == 200
@@ -2808,4 +2808,67 @@ def test_production_ai_primary_secondary_and_local_fallback(monkeypatch):
         r5 = ai_service._invoke_gemini("HTTP 502 error", reasoning_level="Medium")
         assert r5["text"] == "OK"
         assert "thinkingConfig" in sent_configs[1] and "thinkingConfig" not in sent_configs[2]
-        assert "thinkingConfig" in sent_configs[1] and "thinkingConfig" not in sent_configs[2]
+
+
+def test_v25_helpdesk_queues_service_requests_and_26_tickets():
+    with TestClient(app) as g:
+        assert g.post("/api/guest/session").status_code == 200
+        hdrs = csrf_headers(g)
+
+        all_tickets = g.get("/api/incidents").json()
+        assert len(all_tickets) >= 26
+        assert any(t["ticket_type"] == "Service Request" for t in all_tickets)
+        assert any(t["queue_name"] == "Email & Collaboration" for t in all_tickets)
+
+        sr_only = g.get("/api/incidents?ticket_type=Service%20Request").json()
+        assert len(sr_only) >= 5 and all(t["ticket_type"] == "Service Request" for t in sr_only)
+
+        created = g.post(
+            "/api/incidents",
+            headers=hdrs,
+            json={
+                "title": "New monitor arm request for desk 14",
+                "description": "Requesting dual-arm VESA mount for workstation.",
+                "category": "Hardware & Peripherals",
+                "subcategory": "Accessories",
+                "impact": "Low",
+                "urgency": "Low",
+                "severity": "Minor",
+                "ticket_type": "Service Request",
+                "queue_name": "Hardware & Requests",
+            },
+        )
+        assert created.status_code == 201
+        inc = created.json()
+        assert inc["ticket_type"] == "Service Request"
+        assert inc["queue_name"] == "Hardware & Requests"
+
+        esc = g.post(
+            f"/api/incidents/{inc['id']}/escalate",
+            headers=hdrs,
+            json={"escalation_level": "L2", "reason": "Facilities approval needed"},
+        )
+        assert esc.status_code == 200
+        assert esc.json()["queue_name"] == "L2 Escalated"
+
+        csv_res = g.get("/api/analytics/export.csv")
+        assert csv_res.status_code == 200
+        assert "Ticket Type,Queue" in csv_res.text and "Resolution Summary" in csv_res.text
+
+
+def test_release_queue_and_database_configuration():
+    from pydantic import ValidationError
+    from sqlalchemy.engine import make_url
+
+    from app.core.config import Settings
+    from app.schemas.schemas import IncidentCreate
+
+    url = make_url(Settings(DB_USER="fixture user", DB_PASSWORD="sample +/@", DATABASE_URL_OVERRIDE="").sqlalchemy_database_url)
+    assert (url.username, url.password) == ("fixture user", "sample +/@")
+    with pytest.raises(ValidationError) as err:
+        IncidentCreate(title="Fixture ticket", description="Fixture description", category="General", queue_name="unknown")
+    assert any(entry["loc"] == ("queue_name",) for entry in err.value.errors())
+
+    with TestClient(app) as client:
+        assert client.get("/workspace/incidents").status_code == 404
+        assert client.get("/health").json()["version"] == "2.5.0"

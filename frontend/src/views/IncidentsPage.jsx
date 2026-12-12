@@ -1,15 +1,20 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { flexRender, getCoreRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table";
 import { apiRequest } from "../api";
 import StatusBadge from "../components/StatusBadge";
+import { Badge } from "../components/ui/badge";
+import { TICKET_QUEUES, TICKET_TYPES, computeMatrixPriority, ticketCreateSchema } from "../lib/schemas";
 
 const CATEGORIES = [
   "Network Connectivity",
+  "Email & Collaboration",
+  "Access & Permissions",
+  "Hardware & Peripherals",
+  "Software & Applications",
   "VPN & Remote Access",
   "Identity & Access",
-  "Hardware & Peripherals",
   "Endpoint Performance",
-  "Software & Applications",
   "System Administration",
 ];
 
@@ -22,6 +27,9 @@ export default function IncidentsPage({ user }) {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [priorityFilter, setPriorityFilter] = useState("");
+  const [queueFilter, setQueueFilter] = useState("");
+  const [typeFilter, setTypeFilter] = useState("");
+  const [sorting, setSorting] = useState([]);
   const [showCreate, setShowCreate] = useState(false);
 
   const [newForm, setNewForm] = useState({
@@ -29,6 +37,8 @@ export default function IncidentsPage({ user }) {
     description: "",
     category: "Network Connectivity",
     subcategory: "DNS",
+    ticket_type: "Incident",
+    queue_name: "General L1",
     impact: "High",
     urgency: "Medium",
     severity: "Major",
@@ -77,6 +87,8 @@ export default function IncidentsPage({ user }) {
       if (search) params.set("search", search);
       if (statusFilter) params.set("status", statusFilter);
       if (priorityFilter) params.set("priority", priorityFilter);
+      if (queueFilter) params.set("queue_name", queueFilter);
+      if (typeFilter) params.set("ticket_type", typeFilter);
       const data = await apiRequest(`/api/incidents?${params.toString()}`);
       setIncidents(data);
     } catch (err) {
@@ -121,7 +133,7 @@ export default function IncidentsPage({ user }) {
 
   useEffect(() => {
     loadList();
-  }, [statusFilter, priorityFilter]);
+  }, [statusFilter, priorityFilter, queueFilter, typeFilter]);
 
   useEffect(() => {
     if (isStaff && !isGuest) {
@@ -134,11 +146,16 @@ export default function IncidentsPage({ user }) {
   async function handleCreate(e) {
     e.preventDefault();
     setError("");
+    const parsed = ticketCreateSchema.safeParse(newForm);
+    if (!parsed.success) {
+      setError(parsed.error.issues[0]?.message || "Please check ticket details.");
+      return;
+    }
     try {
       const created = await apiRequest("/api/incidents", {
         method: "POST",
         body: JSON.stringify({
-          ...newForm,
+          ...parsed.data,
           asset_id: newForm.asset_id ? Number(newForm.asset_id) : null,
         }),
       });
@@ -148,6 +165,8 @@ export default function IncidentsPage({ user }) {
         description: "",
         category: "Network Connectivity",
         subcategory: "DNS",
+        ticket_type: "Incident",
+        queue_name: "General L1",
         impact: "High",
         urgency: "Medium",
         severity: "Major",
@@ -349,6 +368,79 @@ export default function IncidentsPage({ user }) {
     }
   }
 
+  const columns = useMemo(
+    () => [
+      {
+        accessorKey: "ticket_number",
+        header: "Ticket ID",
+        cell: ({ row }) => (
+          <button type="button" className="ticket-link" onClick={(event) => {
+            event.stopPropagation();
+            openDetail(row.original.id);
+          }}>
+            {row.original.ticket_number}
+          </button>
+        ),
+      },
+      {
+        accessorKey: "ticket_type",
+        header: "Type",
+        cell: ({ row }) => (
+          <Badge tone={row.original.ticket_type === "Service Request" ? "info" : "default"}>
+            {row.original.ticket_type === "Service Request" ? "Request" : "Incident"}
+          </Badge>
+        ),
+      },
+      {
+        accessorKey: "queue_name",
+        header: "Queue",
+        cell: ({ row }) => <span style={{ fontSize: "0.78rem" }}>{row.original.queue_name || "General L1"}</span>,
+      },
+      {
+        accessorKey: "title",
+        header: "Title",
+        cell: ({ row }) => (
+          <span>
+            {row.original.title}
+            {row.original.is_overdue && (
+              <span style={{ color: "var(--danger)", fontSize: "0.75rem", marginLeft: 6 }}>(Overdue)</span>
+            )}
+          </span>
+        ),
+      },
+      {
+        accessorKey: "priority",
+        header: "Priority",
+        cell: ({ row }) => <StatusBadge value={row.original.priority} />,
+      },
+      {
+        accessorKey: "escalation_level",
+        header: "Tier",
+        cell: ({ row }) => <span className="mono">{row.original.escalation_level || "L1"}</span>,
+      },
+      {
+        accessorKey: "status",
+        header: "Status",
+        cell: ({ row }) => <StatusBadge value={row.original.status} />,
+      },
+      {
+        accessorKey: "created_at",
+        header: "Created",
+        cell: ({ row }) => new Date(row.original.created_at).toLocaleDateString(),
+      },
+    ],
+    []
+  );
+
+  const table = useReactTable({
+    data: incidents,
+    columns,
+    state: { sorting },
+    onSortingChange: setSorting,
+    getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+  });
+
   if (selected) {
     return (
       <div>
@@ -378,8 +470,8 @@ export default function IncidentsPage({ user }) {
               <div className="card">
                 <h3 style={{ marginTop: 0 }}>Investigation & Resolution</h3>
                 <div className="field">
-                  <label>Troubleshooting Notes</label>
-                  <textarea
+                  <label htmlFor="incidents-workNotes">Troubleshooting Notes</label>
+                  <textarea id="incidents-workNotes"
                     className="textarea"
                     value={workNotes}
                     onChange={(e) => setWorkNotes(e.target.value)}
@@ -387,8 +479,8 @@ export default function IncidentsPage({ user }) {
                   />
                 </div>
                 <div className="field">
-                  <label>Root Cause Analysis</label>
-                  <textarea
+                  <label htmlFor="incidents-rootCause">Root Cause Analysis</label>
+                  <textarea id="incidents-rootCause"
                     className="textarea"
                     value={rootCause}
                     onChange={(e) => setRootCause(e.target.value)}
@@ -396,8 +488,8 @@ export default function IncidentsPage({ user }) {
                   />
                 </div>
                 <div className="field">
-                  <label>Resolution Summary</label>
-                  <textarea
+                  <label htmlFor="incidents-resolution">Resolution Summary</label>
+                  <textarea id="incidents-resolution"
                     className="textarea"
                     value={resolution}
                     onChange={(e) => setResolution(e.target.value)}
@@ -517,8 +609,8 @@ export default function IncidentsPage({ user }) {
               <div className="card">
                 <h3 style={{ marginTop: 0 }}>Verify Resolution</h3>
                 <div className="field">
-                  <label>Verification Notes</label>
-                  <textarea
+                  <label htmlFor="incidents-verification">Verification Notes</label>
+                  <textarea id="incidents-verification"
                     className="textarea"
                     value={verification}
                     onChange={(e) => setVerification(e.target.value)}
@@ -554,12 +646,12 @@ export default function IncidentsPage({ user }) {
                   }}
                 >
                   <div className="form-grid">
-                    <div className="field"><label>Summary</label><input className="input" required minLength={5} value={pirForm.summary} onChange={(e) => setPirForm({ ...pirForm, summary: e.target.value })} /></div>
-                    <div className="field"><label>Business Impact</label><input className="input" required minLength={5} value={pirForm.business_impact} onChange={(e) => setPirForm({ ...pirForm, business_impact: e.target.value })} /></div>
-                    <div className="field"><label>Root Cause</label><input className="input" required minLength={5} value={pirForm.root_cause} onChange={(e) => setPirForm({ ...pirForm, root_cause: e.target.value })} /></div>
-                    <div className="field"><label>Resolution</label><input className="input" required minLength={5} value={pirForm.resolution} onChange={(e) => setPirForm({ ...pirForm, resolution: e.target.value })} /></div>
-                    <div className="field"><label>Lessons Learned</label><input className="input" required minLength={5} value={pirForm.lessons_learned} onChange={(e) => setPirForm({ ...pirForm, lessons_learned: e.target.value })} /></div>
-                    <div className="field"><label>Preventive Actions</label><input className="input" required minLength={5} value={pirForm.preventive_actions} onChange={(e) => setPirForm({ ...pirForm, preventive_actions: e.target.value })} /></div>
+                    <div className="field"><label htmlFor="incidents-pirForm-summary">Summary</label><input id="incidents-pirForm-summary" className="input" required minLength={5} value={pirForm.summary} onChange={(e) => setPirForm({ ...pirForm, summary: e.target.value })} /></div>
+                    <div className="field"><label htmlFor="incidents-pirForm-business_impact">Business Impact</label><input id="incidents-pirForm-business_impact" className="input" required minLength={5} value={pirForm.business_impact} onChange={(e) => setPirForm({ ...pirForm, business_impact: e.target.value })} /></div>
+                    <div className="field"><label htmlFor="incidents-pirForm-root_cause">Root Cause</label><input id="incidents-pirForm-root_cause" className="input" required minLength={5} value={pirForm.root_cause} onChange={(e) => setPirForm({ ...pirForm, root_cause: e.target.value })} /></div>
+                    <div className="field"><label htmlFor="incidents-pirForm-resolution">Resolution</label><input id="incidents-pirForm-resolution" className="input" required minLength={5} value={pirForm.resolution} onChange={(e) => setPirForm({ ...pirForm, resolution: e.target.value })} /></div>
+                    <div className="field"><label htmlFor="incidents-pirForm-lessons_learned">Lessons Learned</label><input id="incidents-pirForm-lessons_learned" className="input" required minLength={5} value={pirForm.lessons_learned} onChange={(e) => setPirForm({ ...pirForm, lessons_learned: e.target.value })} /></div>
+                    <div className="field"><label htmlFor="incidents-pirForm-preventive_actions">Preventive Actions</label><input id="incidents-pirForm-preventive_actions" className="input" required minLength={5} value={pirForm.preventive_actions} onChange={(e) => setPirForm({ ...pirForm, preventive_actions: e.target.value })} /></div>
                   </div>
                   <button type="submit" className="btn btn-primary" style={{ marginTop: 8 }}>Save PIR & Generate Sanitized KB Draft</button>
                 </form>
@@ -576,8 +668,8 @@ export default function IncidentsPage({ user }) {
                 <h3 style={{ marginTop: 0 }}>Reopen Incident</h3>
                 <form onSubmit={handleReopen}>
                   <div className="field">
-                    <label>Reason for Reopening</label>
-                    <input
+                    <label htmlFor="incidents-reopenReason">Reason for Reopening</label>
+                    <input id="incidents-reopenReason"
                       className="input"
                       required
                       minLength={5}
@@ -753,8 +845,8 @@ export default function IncidentsPage({ user }) {
                 <div style={{ marginTop: 14, paddingTop: 12, borderTop: "1px solid var(--border-color)" }}>
                   {!isGuest && (
                     <div className="field">
-                      <label>Assign Engineer</label>
-                      <select
+                      <label htmlFor="incidents-assigneeId">Assign Engineer</label>
+                      <select id="incidents-assigneeId"
                         className="select"
                         value={assigneeId}
                         onChange={(e) => setAssigneeId(e.target.value)}
@@ -846,6 +938,7 @@ export default function IncidentsPage({ user }) {
           <select
             className="select"
             style={{ maxWidth: 160 }}
+            aria-label="Status filter"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
           >
@@ -860,6 +953,19 @@ export default function IncidentsPage({ user }) {
           <select
             className="select"
             style={{ maxWidth: 150 }}
+            value={typeFilter}
+            onChange={(e) => setTypeFilter(e.target.value)}
+            aria-label="Ticket type filter"
+          >
+            <option value="">All Types</option>
+            {TICKET_TYPES.map((t) => (
+              <option key={t} value={t}>{t}</option>
+            ))}
+          </select>
+          <select
+            className="select"
+            style={{ maxWidth: 150 }}
+            aria-label="Priority filter"
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
           >
@@ -879,16 +985,40 @@ export default function IncidentsPage({ user }) {
           className="btn btn-primary"
           onClick={() => setShowCreate((v) => !v)}
         >
-          {showCreate ? "Cancel" : "+ New Incident"}
+          {showCreate ? "Cancel" : "+ New Ticket"}
         </button>
+      </div>
+
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 14 }} role="group" aria-label="Technician Queues">
+        <button
+          type="button"
+          className={`btn ${queueFilter === "" ? "btn-primary" : "btn-secondary"}`}
+          style={{ padding: "5px 11px", fontSize: "0.78rem" }}
+          aria-pressed={queueFilter === ""}
+          onClick={() => setQueueFilter("")}
+        >
+          All Queues
+        </button>
+        {TICKET_QUEUES.map((q) => (
+          <button
+            key={q}
+            type="button"
+            className={`btn ${queueFilter === q ? "btn-primary" : "btn-secondary"}`}
+            style={{ padding: "5px 11px", fontSize: "0.78rem" }}
+            aria-pressed={queueFilter === q}
+            onClick={() => setQueueFilter(q)}
+          >
+            {q}
+          </button>
+        ))}
       </div>
 
       {showCreate && (
         <form className="card" style={{ marginBottom: 18 }} onSubmit={handleCreate}>
           <h3 style={{ marginTop: 0 }}>Create Support Incident</h3>
           <div className="field">
-            <label>Title</label>
-            <input
+            <label htmlFor="incidents-newForm-title">Title</label>
+            <input id="incidents-newForm-title"
               className="input"
               required
               minLength={5}
@@ -899,8 +1029,32 @@ export default function IncidentsPage({ user }) {
           </div>
           <div className="form-grid">
             <div className="field">
-              <label>Category</label>
-              <select
+              <label htmlFor="incidents-newForm-ticket_type">Ticket Type</label>
+              <select id="incidents-newForm-ticket_type"
+                className="select"
+                value={newForm.ticket_type}
+                onChange={(e) => setNewForm({ ...newForm, ticket_type: e.target.value })}
+              >
+                {TICKET_TYPES.map((t) => (
+                  <option key={t} value={t}>{t}</option>
+                ))}
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="incidents-newForm-queue_name">Technician Queue</label>
+              <select id="incidents-newForm-queue_name"
+                className="select"
+                value={newForm.queue_name}
+                onChange={(e) => setNewForm({ ...newForm, queue_name: e.target.value })}
+              >
+                {TICKET_QUEUES.map((q) => (
+                  <option key={q} value={q}>{q}</option>
+                ))}
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="incidents-newForm-category">Category</label>
+              <select id="incidents-newForm-category"
                 className="select"
                 value={newForm.category}
                 onChange={(e) => setNewForm({ ...newForm, category: e.target.value })}
@@ -911,16 +1065,16 @@ export default function IncidentsPage({ user }) {
               </select>
             </div>
             <div className="field">
-              <label>Subcategory</label>
-              <input
+              <label htmlFor="incidents-newForm-subcategory">Subcategory</label>
+              <input id="incidents-newForm-subcategory"
                 className="input"
                 value={newForm.subcategory}
                 onChange={(e) => setNewForm({ ...newForm, subcategory: e.target.value })}
               />
             </div>
             <div className="field">
-              <label>Impact</label>
-              <select
+              <label htmlFor="incidents-newForm-impact">Impact</label>
+              <select id="incidents-newForm-impact"
                 className="select"
                 value={newForm.impact}
                 onChange={(e) => setNewForm({ ...newForm, impact: e.target.value })}
@@ -931,8 +1085,8 @@ export default function IncidentsPage({ user }) {
               </select>
             </div>
             <div className="field">
-              <label>Urgency</label>
-              <select
+              <label htmlFor="incidents-newForm-urgency">Urgency</label>
+              <select id="incidents-newForm-urgency"
                 className="select"
                 value={newForm.urgency}
                 onChange={(e) => setNewForm({ ...newForm, urgency: e.target.value })}
@@ -943,8 +1097,8 @@ export default function IncidentsPage({ user }) {
               </select>
             </div>
             <div className="field">
-              <label>Severity</label>
-              <select
+              <label htmlFor="incidents-newForm-severity">Severity</label>
+              <select id="incidents-newForm-severity"
                 className="select"
                 value={newForm.severity}
                 onChange={(e) => setNewForm({ ...newForm, severity: e.target.value })}
@@ -956,8 +1110,8 @@ export default function IncidentsPage({ user }) {
               </select>
             </div>
             <div className="field">
-              <label>Fictional Asset (Optional)</label>
-              <select
+              <label htmlFor="incidents-newForm-asset_id">Fictional Asset (Optional)</label>
+              <select id="incidents-newForm-asset_id"
                 className="select"
                 value={newForm.asset_id}
                 onChange={(e) => setNewForm({ ...newForm, asset_id: e.target.value })}
@@ -970,8 +1124,8 @@ export default function IncidentsPage({ user }) {
             </div>
           </div>
           <div className="field">
-            <label>Description & Symptoms</label>
-            <textarea
+            <label htmlFor="incidents-newForm-description">Description & Symptoms</label>
+            <textarea id="incidents-newForm-description"
               className="textarea"
               required
               minLength={10}
@@ -980,9 +1134,15 @@ export default function IncidentsPage({ user }) {
               placeholder="Describe what happened, error messages, and when it started..."
             />
           </div>
+          <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 10 }}>
+            <span style={{ fontSize: "0.82rem", color: "var(--text-muted)" }}>
+              Calculated SLA Priority:
+            </span>
+            <StatusBadge value={computeMatrixPriority(newForm.impact, newForm.urgency)} />
+          </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <button type="submit" className="btn btn-primary">
-              Submit Incident
+              Submit Ticket
             </button>
             <button type="button" className="btn" onClick={handleTriageSuggest}>
               AI Triage Suggest
@@ -1013,40 +1173,37 @@ export default function IncidentsPage({ user }) {
         ) : incidents.length === 0 ? (
           <div style={{ color: "var(--text-muted)" }}>No incidents match your filters.</div>
         ) : (
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table>
               <thead>
-                <tr>
-                  <th>Ticket ID</th>
-                  <th>Title</th>
-                  <th>Category</th>
-                  <th>Priority</th>
-                  <th>Status</th>
-                  <th>Assignee</th>
-                  <th>Created</th>
-                </tr>
+                {table.getHeaderGroups().map((hg) => (
+                  <tr key={hg.id}>
+                    {hg.headers.map((header) => (
+                      <th
+                        key={header.id}
+                        aria-sort={{ asc: "ascending", desc: "descending" }[header.column.getIsSorted()]}
+                      >
+                        <button type="button" className="sort-heading" onClick={header.column.getToggleSortingHandler()}>
+                          {flexRender(header.column.columnDef.header, header.getContext())}
+                          <span aria-hidden="true">{{ asc: " ▲", desc: " ▼" }[header.column.getIsSorted()] ?? ""}</span>
+                        </button>
+                      </th>
+                    ))}
+                  </tr>
+                ))}
               </thead>
               <tbody>
-                {incidents.map((inc) => (
+                {table.getRowModel().rows.map((row) => (
                   <tr
-                    key={inc.id}
+                    key={row.id}
                     className="clickable"
-                    onClick={() => openDetail(inc.id)}
+                    onClick={() => openDetail(row.original.id)}
                   >
-                    <td><strong>{inc.ticket_number}</strong></td>
-                    <td>
-                      {inc.title}
-                      {inc.is_overdue && (
-                        <span style={{ color: "var(--danger)", fontSize: "0.75rem", marginLeft: 6 }}>
-                          (Overdue)
-                        </span>
-                      )}
-                    </td>
-                    <td>{inc.category}</td>
-                    <td><StatusBadge value={inc.priority} /></td>
-                    <td><StatusBadge value={inc.status} /></td>
-                    <td>{inc.assignee_name || "Unassigned"}</td>
-                    <td>{new Date(inc.created_at).toLocaleDateString()}</td>
+                    {row.getVisibleCells().map((cell) => (
+                      <td key={cell.id}>
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      </td>
+                    ))}
                   </tr>
                 ))}
               </tbody>

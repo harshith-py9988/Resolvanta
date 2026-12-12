@@ -357,7 +357,7 @@ export default function DiagnosticsPage({ onOpenIncidents }) {
           <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
             <strong>Domain-Ownership Verification (Unlocks <span className="mono">authorized</span> tier)</strong>
             <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-              <select className="input" style={{ width: "auto" }} value={ownershipMethod} onChange={(e) => setOwnershipMethod(e.target.value)}>
+              <select className="input" style={{ width: "auto" }} aria-label="Ownership verification method" value={ownershipMethod} onChange={(e) => setOwnershipMethod(e.target.value)}>
                 <option value="well_known">/.well-known/resolvanta-verify.txt</option>
                 <option value="dns_txt">DNS TXT (_resolvanta-verify)</option>
               </select>
@@ -410,8 +410,8 @@ export default function DiagnosticsPage({ onOpenIncidents }) {
             <div className="form-grid">
               {targetMode === "public" ? (
                 <div className="field">
-                  <label>Authorized Website URL</label>
-                  <input className="input" required value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://example.com" />
+                  <label htmlFor="diagnostics-url">Authorized Website URL</label>
+                  <input id="diagnostics-url" className="input" required value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://example.com" />
                   <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 6 }}>
                     {(targets.public_examples || []).map((ex) => (
                       <button key={ex} type="button" className="btn btn-secondary" style={{ padding: "3px 8px", fontSize: "0.75rem" }} onClick={() => setUrl(ex)}>
@@ -422,8 +422,8 @@ export default function DiagnosticsPage({ onOpenIncidents }) {
                 </div>
               ) : (
                 <div className="field">
-                  <label>Disposable Private Lab Target</label>
-                  <select className="select" value={serviceKey} onChange={(e) => setServiceKey(e.target.value)}>
+                  <label htmlFor="diagnostics-serviceKey">Disposable Private Lab Target</label>
+                  <select id="diagnostics-serviceKey" className="select" value={serviceKey} onChange={(e) => setServiceKey(e.target.value)}>
                     {(targets.private_lab_targets || []).map((t) => (
                       <option key={t.service_key} value={t.service_key}>{t.name} ({t.service_key})</option>
                     ))}
@@ -432,8 +432,8 @@ export default function DiagnosticsPage({ onOpenIncidents }) {
               )}
 
               <div className="field">
-                <label>Investigation Engine / AI Provider</label>
-                <select className="select" value={provider} onChange={(e) => { setProvider(e.target.value); setModel(""); }}>
+                <label htmlFor="diagnostics-provider">Investigation Engine / AI Provider</label>
+                <select id="diagnostics-provider" className="select" value={provider} onChange={(e) => { setProvider(e.target.value); setModel(""); }}>
                   <option value="rule_based">Rule-Based (Deterministic Offline)</option>
                   <option value="auto" disabled={!aiStatus?.external_enabled}>Auto (Agentic AI -&gt; Rule-Based)</option>
                   <option value="openrouter" disabled={!aiStatus?.providers_configured?.openrouter || !aiStatus?.external_enabled}>OpenRouter (Free Tier Tool Calling)</option>
@@ -443,8 +443,8 @@ export default function DiagnosticsPage({ onOpenIncidents }) {
 
               {catalogModels.length > 0 && (
                 <div className="field">
-                  <label>Free-Tier Model</label>
-                  <select className="select" value={model} onChange={(e) => setModel(e.target.value)}>
+                  <label htmlFor="diagnostics-model">Free-Tier Model</label>
+                  <select id="diagnostics-model" className="select" value={model} onChange={(e) => setModel(e.target.value)}>
                     <option value="">Provider Default</option>
                     {catalogModels.map((m) => <option key={m.id} value={m.id}>{m.label} ({m.id})</option>)}
                   </select>
@@ -452,8 +452,8 @@ export default function DiagnosticsPage({ onOpenIncidents }) {
               )}
 
               <div className="field">
-                <label>Investigation Goal</label>
-                <input className="input" required minLength={4} value={goal} onChange={(e) => setGoal(e.target.value)} />
+                <label htmlFor="diagnostics-goal">Investigation Goal</label>
+                <input id="diagnostics-goal" className="input" required minLength={4} value={goal} onChange={(e) => setGoal(e.target.value)} />
               </div>
             </div>
 
@@ -528,7 +528,7 @@ export default function DiagnosticsPage({ onOpenIncidents }) {
               <div className="form-grid">
                 <div className="card">
                   <h3 style={{ marginTop: 0 }}>Tool Activity Timeline</h3>
-                  <div className="table-wrap">
+                  <div className="table-wrap" tabIndex={0}>
                     <table>
                       <thead><tr><th>Step</th><th>Tool</th><th>Status</th><th>Observed Evidence</th></tr></thead>
                       <tbody>
@@ -592,10 +592,10 @@ export default function DiagnosticsPage({ onOpenIncidents }) {
             )}
             <form onSubmit={handleApiStudio}>
               <div className="form-grid">
-                <div className="field"><label>Authorized Endpoint URL</label><input className="input" required value={apiUrl} onChange={(e) => setApiUrl(e.target.value)} /></div>
-                <div className="field"><label>Method</label><select className="select" value={apiMethod} onChange={(e) => setApiMethod(e.target.value)}><option value="GET">GET</option><option value="HEAD">HEAD</option></select></div>
-                <div className="field"><label>Expected HTTP Status</label><input className="input" type="number" value={apiExpectedStatus} onChange={(e) => setApiExpectedStatus(e.target.value)} /></div>
-                <div className="field"><label>Expected JSON Keys (comma-separated)</label><input className="input" value={apiExpectedKeys} onChange={(e) => setApiExpectedKeys(e.target.value)} /></div>
+                <div className="field"><label htmlFor="diagnostics-apiUrl">Authorized Endpoint URL</label><input id="diagnostics-apiUrl" className="input" required value={apiUrl} onChange={(e) => setApiUrl(e.target.value)} /></div>
+                <div className="field"><label htmlFor="diagnostics-apiMethod">Method</label><select id="diagnostics-apiMethod" className="select" value={apiMethod} onChange={(e) => setApiMethod(e.target.value)}><option value="GET">GET</option><option value="HEAD">HEAD</option></select></div>
+                <div className="field"><label htmlFor="diagnostics-apiExpectedStatus">Expected HTTP Status</label><input id="diagnostics-apiExpectedStatus" className="input" type="number" value={apiExpectedStatus} onChange={(e) => setApiExpectedStatus(e.target.value)} /></div>
+                <div className="field"><label htmlFor="diagnostics-apiExpectedKeys">Expected JSON Keys (comma-separated)</label><input id="diagnostics-apiExpectedKeys" className="input" value={apiExpectedKeys} onChange={(e) => setApiExpectedKeys(e.target.value)} /></div>
               </div>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10, alignItems: "center" }}>
                 <button type="submit" className="btn btn-primary">Run Read-Only API Check</button>
@@ -627,7 +627,7 @@ export default function DiagnosticsPage({ onOpenIncidents }) {
                   Delta: {apiHistory[0].latency_ms - apiHistory[1].latency_ms}ms
                 </div>
               )}
-              <div className="table-wrap">
+              <div className="table-wrap" tabIndex={0}>
                 <table>
                   <thead><tr><th>URL</th><th>Method</th><th>Status</th><th>Latency</th><th>Outcome</th></tr></thead>
                   <tbody>
@@ -653,8 +653,8 @@ export default function DiagnosticsPage({ onOpenIncidents }) {
           <h3 style={{ marginTop: 0 }}>Browser & Same-Origin Asset Check</h3>
           <form onSubmit={handleBrowserCheck} style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "flex-end" }}>
             <div className="field" style={{ flex: 1, minWidth: 260, marginBottom: 0 }}>
-              <label>Authorized Website URL</label>
-              <input className="input" required value={browserUrl} onChange={(e) => setBrowserUrl(e.target.value)} />
+              <label htmlFor="diagnostics-browserUrl">Authorized Website URL</label>
+              <input id="diagnostics-browserUrl" className="input" required value={browserUrl} onChange={(e) => setBrowserUrl(e.target.value)} />
             </div>
             <button type="submit" className="btn btn-primary">Inspect Page & Links</button>
           </form>
@@ -680,16 +680,16 @@ export default function DiagnosticsPage({ onOpenIncidents }) {
             </p>
             <div className="form-grid">
               <div className="field">
-                <label>Allowlisted Recovery Action</label>
-                <select className="select" value={propActionKey} onChange={(e) => setPropActionKey(e.target.value)}>
+                <label htmlFor="diagnostics-propActionKey">Allowlisted Recovery Action</label>
+                <select id="diagnostics-propActionKey" className="select" value={propActionKey} onChange={(e) => setPropActionKey(e.target.value)}>
                   {(recoveryRegistry.actions || []).map((a) => (
                     <option key={a.action_key} value={a.action_key}>{a.label}</option>
                   ))}
                 </select>
               </div>
               <div className="field">
-                <label>Justification / Diagnostic Reason</label>
-                <input className="input" required minLength={5} value={propReason} onChange={(e) => setPropReason(e.target.value)} />
+                <label htmlFor="diagnostics-propReason">Justification / Diagnostic Reason</label>
+                <input id="diagnostics-propReason" className="input" required minLength={5} value={propReason} onChange={(e) => setPropReason(e.target.value)} />
               </div>
             </div>
             <button type="submit" className="btn btn-primary" disabled={!recoveryRegistry.enabled}>Propose Recovery (Requires Approval)</button>
@@ -697,7 +697,7 @@ export default function DiagnosticsPage({ onOpenIncidents }) {
 
           <div className="card">
             <h3 style={{ marginTop: 0 }}>Human Approval Queue</h3>
-            <div className="table-wrap">
+            <div className="table-wrap" tabIndex={0}>
               <table>
                 <thead><tr><th>ID</th><th>Action / Target</th><th>Risk & Rollback</th><th>Before → After</th><th>Status</th><th>Decision</th></tr></thead>
                 <tbody>
@@ -741,7 +741,7 @@ export default function DiagnosticsPage({ onOpenIncidents }) {
               <button type="button" className="btn btn-primary" onClick={() => window.print()}>Print Report</button>
             </div>
           </div>
-          <div className="table-wrap" style={{ marginTop: 12 }}>
+          <div className="table-wrap" tabIndex={0} style={{ marginTop: 12 }}>
             <table>
               <thead><tr><th>Run ID</th><th>Target</th><th>Engine / Provider</th><th>Status</th><th>Duration</th><th>Inspect</th></tr></thead>
               <tbody>

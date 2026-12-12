@@ -94,6 +94,8 @@ def _serialize_incident(inc: Incident) -> IncidentOut:
         urgency=inc.urgency,
         severity=inc.severity,
         escalation_level=inc.escalation_level,
+        ticket_type=inc.ticket_type or "Incident",
+        queue_name=inc.queue_name or "General L1",
         status=inc.status,
         reporter_id=inc.reporter_id,
         reporter_name=inc.reporter.full_name if inc.reporter else "Unknown",
@@ -150,6 +152,8 @@ def list_incidents(
     status_filter: str | None = Query(default=None, alias="status"),
     priority: str | None = Query(default=None),
     category: str | None = Query(default=None),
+    ticket_type: str | None = Query(default=None),
+    queue_name: str | None = Query(default=None),
     sort_by: str = Query(default="created_at"),
     sort_dir: str = Query(default="desc"),
     limit: int = Query(default=100, ge=1, le=500),
@@ -181,6 +185,10 @@ def list_incidents(
         query = query.filter(Incident.priority == priority)
     if category:
         query = query.filter(Incident.category == category)
+    if ticket_type:
+        query = query.filter(Incident.ticket_type == ticket_type)
+    if queue_name:
+        query = query.filter(Incident.queue_name == queue_name)
 
     sort_col = {
         "created_at": Incident.created_at,
@@ -220,6 +228,8 @@ def create_incident(
         urgency=payload.urgency,
         severity=payload.severity,
         escalation_level="L1",
+        ticket_type=payload.ticket_type,
+        queue_name=payload.queue_name.strip(),
         status="Open",
         reporter_id=actor.user.id,
         sla_policy_id=sla.id if sla else None,
@@ -589,6 +599,8 @@ def escalate_incident(
 
     prev_level = inc.escalation_level
     inc.escalation_level = payload.escalation_level
+    if payload.escalation_level in ("L2", "L3"):
+        inc.queue_name = "L2 Escalated"
     db.add(
         IncidentHistory(
             incident_id=inc.id,

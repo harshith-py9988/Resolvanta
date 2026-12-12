@@ -55,6 +55,8 @@ class IncidentCreate(BaseModel):
     impact: ImpactUrgencyLevel = "Medium"
     urgency: ImpactUrgencyLevel = "Medium"
     severity: SeverityLevel = "Moderate"
+    ticket_type: Literal["Incident", "Service Request"] = "Incident"
+    queue_name: Literal["General L1", "Email & Collaboration", "VPN & Network", "Hardware & Requests", "Permissions & Access", "L2 Escalated"] = "General L1"
     asset_id: int | None = None
 
 
@@ -129,6 +131,8 @@ class IncidentOut(BaseModel):
     urgency: str
     severity: str
     escalation_level: str
+    ticket_type: str = "Incident"
+    queue_name: str = "General L1"
     status: str
     reporter_id: int
     reporter_name: str

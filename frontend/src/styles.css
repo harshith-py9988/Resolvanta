@@ -1404,3 +1404,28 @@ tr.clickable:hover {
   .verify-step { padding: 6px 4px; }
   .ai-drawer.ai-drawer-expanded { width: auto; }
 }
+@tailwind components;
+@tailwind utilities;
+
+html.dark body {
+  --bg-page: #0d131a;
+  --bg-card: #141e27;
+  --text-primary: #eef4f2;
+  --text-secondary: #b7c7c7;
+  --text-muted: #8ca1a1;
+  --border-color: #243542;
+}
+
+html.dark .topbar h1, html.dark .kpi-value { color: var(--text-primary); }
+html.dark :is(.select, .input, .textarea, th) { background: var(--bg-card); }
+html.dark tr.clickable:hover, html.dark .btn-secondary:hover { background: var(--border-color); }
+.sort-heading, .ticket-link {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.sort-heading { text-transform: inherit; letter-spacing: inherit; }
+.ticket-link { font-weight: 700; text-decoration: underline; }

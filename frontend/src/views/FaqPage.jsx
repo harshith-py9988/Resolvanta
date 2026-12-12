@@ -13,7 +13,7 @@ const FAQS = [
   },
   {
     q: "How does Resolve AI protect my privacy?",
-    a: "Simple greetings are handled locally. Technical questions use our Knowledge Base by default, or approved free-tier OpenRouter and Gemini models when enabled. Sensitive keys, tokens, and email IDs are removed before sending anything.",
+    a: "Simple greetings are handled locally. Technical questions use our Knowledge Base by default, or approved free-tier OpenRouter and Gemini models when enabled. When an external chat model is enabled, it receives a general question about a fixed support topic. Your message history and ticket details stay in Resolvanta.",
   },
   {
     q: "Why are some websites blocked or limited in Live Diagnostics?",

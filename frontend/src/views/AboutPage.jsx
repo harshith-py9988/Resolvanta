@@ -16,15 +16,15 @@ export default function AboutPage({ onLaunchWorkspace }) {
         <div className="dark-card">
           <h3>Frontend Architecture</h3>
           <p>
-            Built with Next.js App Router (React and JavaScript) for fast page loading, clear
-            navigation, and mobile-friendly layouts.
+            Built with Next.js App Router, React, TypeScript, Tailwind CSS, Radix UI, TanStack Table,
+            and Recharts with Light and Dark theme support.
           </p>
         </div>
         <div className="dark-card">
           <h3>Backend &amp; Database</h3>
           <p>
-            Powered by Python FastAPI, SQLAlchemy, Alembic migrations, and a MariaDB database for
-            reliable ticket, problem, and analytics storage.
+            Powered by Python FastAPI, Pydantic, SQLAlchemy, Alembic migrations, and TiDB/MariaDB
+            for reliable tickets, technician queues, and SLA storage.
           </p>
         </div>
         <div className="dark-card">
