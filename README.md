@@ -25,3 +25,6 @@ See [docs/SETUP.md](docs/SETUP.md) for local setup, database migrations, environ
 - **External AI & Cloudflare Turnstile**: Live OpenRouter, Gemini, and Cloudflare Siteverify calls require your own API keys in `backend/.env` (localhost uses Cloudflare's official test keys by default).
 - **Browser Check**: Full headless browser checks require Playwright; when not installed, Resolvanta falls back to safe HTTP asset checks.
 - **React 18 Notice**: Next.js 16.5.1 logs a deprecation notice for React 18 during builds; upgrading to React 19 is planned for a future release.
+
+## Author & License
+Built by **Harshith**. Licensed under the [MIT License](LICENSE) (`© 2026 Harshith`).

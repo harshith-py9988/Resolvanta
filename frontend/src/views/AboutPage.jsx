@@ -43,6 +43,11 @@ export default function AboutPage({ onLaunchWorkspace }) {
         </div>
       </div>
 
+      <p style={{ color: "var(--silver-sage)", fontSize: "0.9rem", marginBottom: 20 }}>
+        Built by <strong style={{ color: "var(--cloud-white)" }}>Harshith</strong> &bull; &copy; 2026
+        Harshith &bull; Licensed under the MIT License.
+      </p>
+
       <button type="button" className="btn-lime" onClick={() => onLaunchWorkspace("/workspace")}>
         Launch Guest Workspace
       </button>

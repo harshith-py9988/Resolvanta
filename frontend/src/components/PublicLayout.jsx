@@ -223,7 +223,7 @@ export default function PublicLayout({
               v{releasesData.currentVersion}
             </button>
           </div>
-          <div>Resolvanta — IT Service Desk &amp; Incident Management System</div>
+          <div>&copy; 2026 Harshith &bull; Built by Harshith &bull; MIT License</div>
         </div>
       </footer>
     </div>
