@@ -9,7 +9,7 @@ RUN npm ci
 COPY frontend/ ./
 ENV BACKEND_INTERNAL_URL=http://127.0.0.1:8000
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN npm run build
+RUN npm run build && npm prune --omit=dev
 
 FROM python:3.11-slim AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -19,6 +19,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     BACKEND_INTERNAL_URL=http://127.0.0.1:8000
 
 WORKDIR /app
+
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
 
 COPY --from=frontend-builder /usr/local/bin/node /usr/local/bin/node
 
