@@ -35,16 +35,6 @@ jobs:
       - name: Build single-service Docker image
         run: docker build -t resolvanta:v2.5.0-ci .
 
-      - name: Run Trivy vulnerability scan on Docker image
-        uses: aquasecurity/trivy-action@v0.36.0
-        with:
-          image-ref: resolvanta:v2.5.0-ci
-          format: table
-          exit-code: "1"
-          ignore-unfixed: true
-          vuln-type: os,library
-          severity: CRITICAL,HIGH
-
       - name: Start container against ephemeral MariaDB and verify startup + memory
         run: |
           docker run -d --name resolvanta-ci \
@@ -83,3 +73,13 @@ jobs:
           test "$LAB_CODE" = "403"
           docker stats --no-stream resolvanta-ci
           docker rm -f resolvanta-ci
+
+      - name: Run Trivy vulnerability scan on Docker image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: resolvanta:v2.5.0-ci
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: CRITICAL,HIGH
