@@ -14,17 +14,20 @@ import {
   Layers,
   LayoutDashboard,
   LogOut,
+  Moon,
   PanelLeftClose,
   PanelLeftOpen,
   RotateCcw,
   Search,
   Shield,
+  Sun,
   Ticket,
 } from "lucide-react";
 import { apiRequest } from "./api";
 import BrandLogo from "./components/BrandLogo";
 import FloatingResolveAi from "./components/FloatingResolveAi";
 import PublicLayout from "./components/PublicLayout";
+import { useTheme } from "./components/ThemeProvider";
 import WhatsNewModal from "./components/WhatsNewModal";
 import releasesData from "./data/releases.json";
 import AboutPage from "./views/AboutPage";
@@ -71,9 +74,11 @@ export default function App() {
     setHasUnreadUpdate(localStorage.getItem(DISMISSED_VERSION_KEY) !== releasesData.currentVersion);
   }, []);
 
+  const { theme, toggleTheme } = useTheme();
+
   useEffect(() => {
     const titles = {
-      "/": "Resolvanta — IT Service Desk, Live Diagnostics & Agentic AI",
+      "/": "Resolvanta — IT Help Desk, Ticketing Queues & Live Diagnostics",
       "/knowledge-base": "Resolvanta — Knowledge Base",
       "/faq": "Resolvanta — FAQ",
       "/changelog": "Resolvanta — What's New",
@@ -335,6 +340,16 @@ export default function App() {
                   type="button"
                   className="btn btn-secondary"
                   style={{ padding: "5px 10px", fontSize: "0.78rem" }}
+                  onClick={toggleTheme}
+                  aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+                  title={theme === "dark" ? "Light theme" : "Dark theme"}
+                >
+                  {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  style={{ padding: "5px 10px", fontSize: "0.78rem" }}
                   onClick={() => setShowSearch((v) => !v)}
                   title="Global Search (Ctrl+K)"
                 >
@@ -479,7 +494,7 @@ export default function App() {
                   <li><strong>Dashboard (/workspace):</strong> View open tickets, SLA warnings, recent checks, and AI status in one place.</li>
                   <li><strong>Diagnostics Center (/workspace/diagnostics):</strong> Run safe public website checks (DNS, HTTP, SSL/TLS) and read-only API tests.</li>
                   <li><strong>Service Ops (/workspace/ops):</strong> Track problems, changes, IT assets, service dependencies, and automation rules.</li>
-                  <li><strong>Incidents &amp; War Room (/workspace/incidents):</strong> Manage tickets from Open to Closed and review full incident timelines.</li>
+                  <li><strong>Incidents &amp; Queues (/workspace/incidents):</strong> Manage 26 practice tickets across 6 technician queues, Service Requests, L1/L2 escalation, and War Room timelines.</li>
                   <li><strong>Analytics (/workspace/analytics):</strong> Check SLA compliance, resolution times, and export CSV reports safely.</li>
                 </ol>
               </div>

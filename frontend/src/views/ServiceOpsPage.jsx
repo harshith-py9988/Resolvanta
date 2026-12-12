@@ -270,7 +270,7 @@ export default function ServiceOpsPage() {
 
           <div className="card">
             <h3 style={{ marginTop: 0 }}>Problem & Known-Error Register</h3>
-            <div className="table-wrap">
+            <div className="table-wrap" tabIndex={0}>
               <table>
                 <thead>
                   <tr>
@@ -304,16 +304,16 @@ export default function ServiceOpsPage() {
             <h3 style={{ marginTop: 0 }}>Create Problem Record</h3>
             <div className="form-grid">
               <div className="field">
-                <label>Title</label>
-                <input required value={prbForm.title} onChange={(e) => setPrbForm({ ...prbForm, title: e.target.value })} placeholder="Recurring DNS resolution failures on subnet" />
+                <label htmlFor="serviceops-prbForm-title">Title</label>
+                <input id="serviceops-prbForm-title" required value={prbForm.title} onChange={(e) => setPrbForm({ ...prbForm, title: e.target.value })} placeholder="Recurring DNS resolution failures on subnet" />
               </div>
               <div className="field">
-                <label>Category</label>
-                <input required value={prbForm.category} onChange={(e) => setPrbForm({ ...prbForm, category: e.target.value })} />
+                <label htmlFor="serviceops-prbForm-category">Category</label>
+                <input id="serviceops-prbForm-category" required value={prbForm.category} onChange={(e) => setPrbForm({ ...prbForm, category: e.target.value })} />
               </div>
               <div className="field">
-                <label>Related Asset (Optional)</label>
-                <select value={prbForm.asset_id} onChange={(e) => setPrbForm({ ...prbForm, asset_id: e.target.value })}>
+                <label htmlFor="serviceops-prbForm-asset_id">Related Asset (Optional)</label>
+                <select id="serviceops-prbForm-asset_id" value={prbForm.asset_id} onChange={(e) => setPrbForm({ ...prbForm, asset_id: e.target.value })}>
                   <option value="">None</option>
                   {assets.map((a) => (
                     <option key={a.id} value={a.id}>{a.asset_tag} — {a.name}</option>
@@ -321,16 +321,16 @@ export default function ServiceOpsPage() {
                 </select>
               </div>
               <div className="field">
-                <label>Root Cause</label>
-                <input value={prbForm.root_cause} onChange={(e) => setPrbForm({ ...prbForm, root_cause: e.target.value })} />
+                <label htmlFor="serviceops-prbForm-root_cause">Root Cause</label>
+                <input id="serviceops-prbForm-root_cause" value={prbForm.root_cause} onChange={(e) => setPrbForm({ ...prbForm, root_cause: e.target.value })} />
               </div>
               <div className="field">
-                <label>Workaround</label>
-                <input value={prbForm.workaround} onChange={(e) => setPrbForm({ ...prbForm, workaround: e.target.value })} />
+                <label htmlFor="serviceops-prbForm-workaround">Workaround</label>
+                <input id="serviceops-prbForm-workaround" value={prbForm.workaround} onChange={(e) => setPrbForm({ ...prbForm, workaround: e.target.value })} />
               </div>
               <div className="field">
-                <label>Preventive Actions</label>
-                <input value={prbForm.preventive_actions} onChange={(e) => setPrbForm({ ...prbForm, preventive_actions: e.target.value })} />
+                <label htmlFor="serviceops-prbForm-preventive_actions">Preventive Actions</label>
+                <input id="serviceops-prbForm-preventive_actions" value={prbForm.preventive_actions} onChange={(e) => setPrbForm({ ...prbForm, preventive_actions: e.target.value })} />
               </div>
             </div>
             <label style={{ display: "flex", alignItems: "center", gap: 8, margin: "10px 0" }}>
@@ -349,7 +349,7 @@ export default function ServiceOpsPage() {
           </div>
           <div className="card">
             <h3 style={{ marginTop: 0 }}>Change Requests</h3>
-            <div className="table-wrap">
+            <div className="table-wrap" tabIndex={0}>
               <table>
                 <thead>
                   <tr>
@@ -400,20 +400,20 @@ export default function ServiceOpsPage() {
             <h3 style={{ marginTop: 0 }}>New Simulated Change Request</h3>
             <div className="form-grid">
               <div className="field">
-                <label>Title</label>
-                <input required value={chgForm.title} onChange={(e) => setChgForm({ ...chgForm, title: e.target.value })} />
+                <label htmlFor="serviceops-chgForm-title">Title</label>
+                <input id="serviceops-chgForm-title" required value={chgForm.title} onChange={(e) => setChgForm({ ...chgForm, title: e.target.value })} />
               </div>
               <div className="field">
-                <label>Category</label>
-                <select value={chgForm.change_type} onChange={(e) => setChgForm({ ...chgForm, change_type: e.target.value })}>
+                <label htmlFor="serviceops-chgForm-change_type">Category</label>
+                <select id="serviceops-chgForm-change_type" value={chgForm.change_type} onChange={(e) => setChgForm({ ...chgForm, change_type: e.target.value })}>
                   <option value="Standard">Standard</option>
                   <option value="Normal">Normal</option>
                   <option value="Emergency">Emergency</option>
                 </select>
               </div>
               <div className="field">
-                <label>Risk Level</label>
-                <select value={chgForm.risk_level} onChange={(e) => setChgForm({ ...chgForm, risk_level: e.target.value })}>
+                <label htmlFor="serviceops-chgForm-risk_level">Risk Level</label>
+                <select id="serviceops-chgForm-risk_level" value={chgForm.risk_level} onChange={(e) => setChgForm({ ...chgForm, risk_level: e.target.value })}>
                   <option value="Low">Low</option>
                   <option value="Medium">Medium</option>
                   <option value="High">High</option>
@@ -421,24 +421,24 @@ export default function ServiceOpsPage() {
                 </select>
               </div>
               <div className="field">
-                <label>Description</label>
-                <input required value={chgForm.description} onChange={(e) => setChgForm({ ...chgForm, description: e.target.value })} />
+                <label htmlFor="serviceops-chgForm-description">Description</label>
+                <input id="serviceops-chgForm-description" required value={chgForm.description} onChange={(e) => setChgForm({ ...chgForm, description: e.target.value })} />
               </div>
               <div className="field">
-                <label>Business Justification</label>
-                <input required value={chgForm.justification} onChange={(e) => setChgForm({ ...chgForm, justification: e.target.value })} />
+                <label htmlFor="serviceops-chgForm-justification">Business Justification</label>
+                <input id="serviceops-chgForm-justification" required value={chgForm.justification} onChange={(e) => setChgForm({ ...chgForm, justification: e.target.value })} />
               </div>
               <div className="field">
-                <label>Implementation Plan</label>
-                <input required value={chgForm.implementation_plan} onChange={(e) => setChgForm({ ...chgForm, implementation_plan: e.target.value })} />
+                <label htmlFor="serviceops-chgForm-implementation_plan">Implementation Plan</label>
+                <input id="serviceops-chgForm-implementation_plan" required value={chgForm.implementation_plan} onChange={(e) => setChgForm({ ...chgForm, implementation_plan: e.target.value })} />
               </div>
               <div className="field">
-                <label>Rollback Plan</label>
-                <input required value={chgForm.rollback_plan} onChange={(e) => setChgForm({ ...chgForm, rollback_plan: e.target.value })} />
+                <label htmlFor="serviceops-chgForm-rollback_plan">Rollback Plan</label>
+                <input id="serviceops-chgForm-rollback_plan" required value={chgForm.rollback_plan} onChange={(e) => setChgForm({ ...chgForm, rollback_plan: e.target.value })} />
               </div>
               <div className="field">
-                <label>Verification Checklist</label>
-                <input value={chgForm.verification_checklist} onChange={(e) => setChgForm({ ...chgForm, verification_checklist: e.target.value })} />
+                <label htmlFor="serviceops-chgForm-verification_checklist">Verification Checklist</label>
+                <input id="serviceops-chgForm-verification_checklist" value={chgForm.verification_checklist} onChange={(e) => setChgForm({ ...chgForm, verification_checklist: e.target.value })} />
               </div>
             </div>
             <button type="submit" className="btn btn-primary" style={{ marginTop: 12 }}>Submit Draft Change</button>
@@ -452,7 +452,7 @@ export default function ServiceOpsPage() {
           <p style={{ color: "var(--text-secondary)", fontSize: "0.86rem" }}>
             Fictional organizational inventory for incident & problem correlation. No real OS or network scanning is performed.
           </p>
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table>
               <thead>
                 <tr>
@@ -489,7 +489,7 @@ export default function ServiceOpsPage() {
           <p style={{ color: "var(--text-secondary)", fontSize: "0.86rem" }}>
             Strictly restricted to fixed private-lab loopback ports (<span className="mono">127.0.0.1:8102–8113</span>). Consecutive failures can auto-create a single incident; recovery logs evidence without auto-closing.
           </p>
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table>
               <thead>
                 <tr>
@@ -668,7 +668,7 @@ export default function ServiceOpsPage() {
                 Evaluate Enabled Rules
               </button>
             </div>
-            <div className="table-wrap">
+            <div className="table-wrap" tabIndex={0}>
               <table>
                 <thead><tr><th>Rule</th><th>Trigger</th><th>Action</th><th>Enabled</th><th>Controls</th></tr></thead>
                 <tbody>
@@ -719,7 +719,7 @@ export default function ServiceOpsPage() {
             {autoExecs.length === 0 ? (
               <p style={{ color: "var(--text-muted)" }}>No automation executions recorded yet.</p>
             ) : (
-              <div className="table-wrap">
+              <div className="table-wrap" tabIndex={0}>
                 <table>
                   <thead><tr><th>Rule ID</th><th>Trigger</th><th>Action Taken</th><th>Status</th></tr></thead>
                   <tbody>
@@ -752,7 +752,7 @@ export default function ServiceOpsPage() {
             {(obsData.recent_diagnostic_events || []).length === 0 && (obsData.recent_api_outcomes || []).length === 0 ? (
               <p style={{ color: "var(--text-muted)" }}>No diagnostic or API probe events recorded yet.</p>
             ) : (
-              <div className="table-wrap">
+              <div className="table-wrap" tabIndex={0}>
                 <table>
                   <thead><tr><th>Type</th><th>Target</th><th>Status</th><th>Latency</th><th>Correlation / Fallback</th></tr></thead>
                   <tbody>

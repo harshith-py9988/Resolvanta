@@ -3,6 +3,8 @@
 .venv
 venv
 backend/.venv
+**/.env
+**/.env.*
 backend/.env
 backend/.env.*
 !backend/.env.example
@@ -19,6 +21,8 @@ frontend/node_modules
 frontend/.next
 frontend/dist
 frontend/out
+frontend/next-env.d.ts
+frontend/tsconfig.tsbuildinfo
 *.log
 *.db
 *.sqlite

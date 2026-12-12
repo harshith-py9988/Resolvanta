@@ -1,7 +1,8 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
-import { ChevronDown, Menu, X } from "lucide-react";
+import { ChevronDown, Menu, Moon, Sun, X } from "lucide-react";
 import BrandLogo from "./BrandLogo";
+import { useTheme } from "./ThemeProvider";
 import releasesData from "../data/releases.json";
 import { navigate } from "../router";
 
@@ -13,6 +14,7 @@ export default function PublicLayout({
 }) {
   const [openMenu, setOpenMenu] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { theme, toggleTheme } = useTheme();
   const navRef = useRef(null);
 
   useEffect(() => {
@@ -126,6 +128,16 @@ export default function PublicLayout({
           </div>
 
           <div className="site-nav-actions">
+            <button
+              type="button"
+              className="btn btn-secondary"
+              style={{ padding: "6px 9px", display: "inline-flex", alignItems: "center" }}
+              onClick={toggleTheme}
+              aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+              title={theme === "dark" ? "Light theme" : "Dark theme"}
+            >
+              {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
+            </button>
             <button
               type="button"
               className="btn-lime"

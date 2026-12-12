@@ -75,7 +75,7 @@ export default function DashboardPage({ onOpenIncidents }) {
                 Service Ops
               </button>
             </div>
-            <div className="table-wrap">
+            <div className="table-wrap" tabIndex={0}>
               <table>
                 <thead><tr><th>Service</th><th>Status</th><th>Latency</th></tr></thead>
                 <tbody>
@@ -148,7 +148,7 @@ export default function DashboardPage({ onOpenIncidents }) {
         {data.recent_activity.length === 0 ? (
           <p style={{ color: "var(--text-muted)" }}>No recent activity recorded yet.</p>
         ) : (
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table>
               <thead>
                 <tr>

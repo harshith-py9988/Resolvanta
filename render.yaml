@@ -1,14 +1,10 @@
 services:
   - type: web
-    name: resolvanta-backend
-    runtime: python
-    rootDir: backend
-    buildCommand: pip install -r requirements.txt
-    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers
+    name: resolvanta
+    runtime: docker
+    plan: free
     healthCheckPath: /health
     envVars:
-      - key: PYTHON_VERSION
-        value: 3.11.9
       - key: APP_ENV
         value: production
       - key: DEBUG
@@ -17,8 +13,22 @@ services:
         value: "false"
       - key: SECURE_COOKIES
         value: "true"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        value: it_service_desk
       - key: DB_SSL_ENABLED
         value: "true"
+      - key: CORS_ALLOW_ORIGINS
+        sync: false
       - key: PRIVATE_LAB_PUBLIC_ENABLED
         value: "false"
       - key: MONITORING_ENABLED
@@ -33,35 +43,9 @@ services:
         value: "false"
       - key: TURNSTILE_ENABLED
         value: "true"
-      - key: SECRET_KEY
-        generateValue: true
-      - key: DB_HOST
-        sync: false
-      - key: DB_PORT
-        value: "4000"
-      - key: DB_USER
-        sync: false
-      - key: DB_PASSWORD
-        sync: false
-      - key: DB_NAME
-        value: it_service_desk
-      - key: CORS_ALLOW_ORIGINS
-        sync: false
       - key: TURNSTILE_SITE_KEY
         sync: false
       - key: TURNSTILE_SECRET_KEY
         sync: false
       - key: TURNSTILE_ALLOWED_HOSTNAMES
-        sync: false
-
-  - type: web
-    name: resolvanta-frontend
-    runtime: node
-    rootDir: frontend
-    buildCommand: npm install && npm run build
-    startCommand: npx next start -H 0.0.0.0 -p $PORT
-    envVars:
-      - key: NODE_VERSION
-        value: "22"
-      - key: BACKEND_INTERNAL_URL
         sync: false

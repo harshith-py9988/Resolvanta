@@ -35,5 +35,7 @@ COPY --from=frontend-builder /app/frontend/node_modules /app/frontend/node_modul
 COPY docker-entrypoint.sh /app/docker-entrypoint.sh
 RUN sed -i 's/\r$//' /app/docker-entrypoint.sh && chmod +x /app/docker-entrypoint.sh
 
+RUN useradd --system --create-home resolvanta && chown -R resolvanta /app/frontend/.next
+USER resolvanta
 EXPOSE 10000
 CMD ["/bin/sh", "/app/docker-entrypoint.sh"]
