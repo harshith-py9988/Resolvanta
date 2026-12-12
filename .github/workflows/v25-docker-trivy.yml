@@ -75,11 +75,30 @@ jobs:
           docker rm -f resolvanta-ci
 
       - name: Run Trivy vulnerability scan on Docker image
+        id: trivy
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: resolvanta:v2.5.0-ci
-          format: table
-          exit-code: "1"
+          format: json
+          output: /tmp/trivy.json
+          exit-code: "0"
           ignore-unfixed: true
           vuln-type: os,library
           severity: CRITICAL,HIGH
+
+      - name: Enforce Trivy gate and emit CVE annotations
+        run: |
+          python3 - <<'EOF'
+          import json
+          with open("/tmp/trivy.json") as f:
+              data = json.load(f)
+          vulns = []
+          for res in data.get("Results", []):
+              for v in res.get("Vulnerabilities", []):
+                  vulns.append(f"{v.get('Severity')} {v.get('VulnerabilityID')} {v.get('PkgName')} ({v.get('InstalledVersion')} -> {v.get('FixedVersion')})")
+          for item in vulns[:15]:
+              print(f"::error::{item}")
+          if vulns:
+              raise SystemExit(f"Found {len(vulns)} fixable CRITICAL/HIGH CVEs")
+          print("Trivy scan clean: 0 fixable CRITICAL/HIGH CVEs")
+          EOF
