@@ -212,7 +212,7 @@ export default function PublicLayout({
 
         <div className="footer-bottom">
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <span className="mono" style={{ color: "var(--seafoam)" }}>● LOCALHOST ENVIRONMENT</span>
+            <span className="mono" style={{ color: "var(--seafoam)" }}>● ISOLATED GUEST WORKSPACE</span>
             <span>|</span>
             <button
               type="button"
