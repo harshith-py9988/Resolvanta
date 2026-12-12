@@ -36,7 +36,7 @@ jobs:
         run: docker build -t resolvanta:v2.5.0-ci .
 
       - name: Run Trivy vulnerability scan on Docker image
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: resolvanta:v2.5.0-ci
           format: table
