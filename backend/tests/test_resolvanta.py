@@ -2634,3 +2634,40 @@ def test_render_external_url_and_trailing_slash_csrf_origin(monkeypatch):
         )
         assert res.status_code == 200
         assert res.json()["mode"] == "local_conversational"
+
+
+def test_turnstile_production_hostname_normalization_and_render_host(monkeypatch):
+    from datetime import UTC, datetime
+
+    import httpx
+
+    from app.core.config import get_settings
+    from app.services import turnstile_service as gate
+
+    gate.reset_turnstile_replay_cache()
+    settings = get_settings()
+    monkeypatch.setattr(settings, "APP_ENV", "production")
+    monkeypatch.setattr(settings, "TURNSTILE_SITE_KEY", "0x4AAAAAAGliveSiteKey")
+    monkeypatch.setattr(settings, "TURNSTILE_SECRET_KEY", "0x4AAAAAAGliveSecretKey")
+    monkeypatch.setattr(settings, "TURNSTILE_ALLOWED_HOSTNAMES", ' "https://resolvanta.onrender.com/" ')
+    monkeypatch.setenv("RENDER_EXTERNAL_HOSTNAME", "resolvanta.onrender.com")
+
+    payload = {
+        "success": True,
+        "hostname": "resolvanta.onrender.com",
+        "action": "workspace_entry",
+        "challenge_ts": datetime.now(UTC).isoformat(),
+    }
+    monkeypatch.setattr(gate.httpx, "post", lambda *a, **kw: httpx.Response(200, json=payload))
+
+    out = gate.verify_turnstile_token("tok-prod-ok-1", remote_ip="127.0.0.1")
+    assert out["verified"] == "true"
+    assert out["hostname"] == "resolvanta.onrender.com"
+
+    # Unauthorized hostname still fails closed
+    payload["hostname"] = "evil.example.com"
+    try:
+        gate.verify_turnstile_token("tok-prod-evil-2", remote_ip="127.0.0.1")
+        raise AssertionError("Expected TurnstileVerificationError for unauthorized hostname")
+    except gate.TurnstileVerificationError as exc:
+        assert "hostname mismatch" in str(exc).lower()

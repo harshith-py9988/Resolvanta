@@ -3,13 +3,18 @@
 from __future__ import annotations
 
 import hashlib
+import logging
+import os
 import uuid
 from datetime import UTC, datetime
 from threading import Lock
+from urllib.parse import urlparse
 
 import httpx
 
 from app.core.config import get_settings
+
+_turnstile_logger = logging.getLogger("resolvanta.turnstile")
 
 TURNSTILE_SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify"
 TURNSTILE_TEST_PREFIXES = (
@@ -107,18 +112,41 @@ def verify_turnstile_token(
     else:
         raise TurnstileVerificationError("Missing verification timestamp.")
 
-    # Check hostname
-    allowed_hosts = {h.strip().lower() for h in settings.TURNSTILE_ALLOWED_HOSTNAMES.split(",") if h.strip()}
+    # Check hostname (normalize URLs/quotes if provided; include Render's own external hostname)
+    def _normalize_host(raw: str) -> str:
+        val = raw.strip().strip('"').strip("'").lower()
+        if not val:
+            return ""
+        if "://" in val:
+            val = (urlparse(val).hostname or "").lower()
+        else:
+            val = val.split("/")[0].split(":")[0]
+        return val.rstrip(".")
+
+    allowed_hosts = {h for h in (_normalize_host(x) for x in settings.TURNSTILE_ALLOWED_HOSTNAMES.split(",")) if h}
+    render_host = _normalize_host(os.environ.get("RENDER_EXTERNAL_HOSTNAME", ""))
+    if settings.is_production and render_host:
+        allowed_hosts.add(render_host)
     if not settings.is_production and secret.startswith(TURNSTILE_TEST_PREFIXES):
         allowed_hosts.add("example.com")
-    returned_host = str(data.get("hostname") or "").strip().lower()
+    returned_host = _normalize_host(str(data.get("hostname") or ""))
     if not returned_host or returned_host not in allowed_hosts:
+        _turnstile_logger.warning(
+            "Turnstile hostname mismatch: returned_host=%s allowed_hosts=%s",
+            returned_host or "<empty>",
+            sorted(allowed_hosts),
+        )
         raise TurnstileVerificationError("Verification hostname mismatch.")
 
     # Check action
-    target_action = (expected_action or settings.TURNSTILE_EXPECTED_ACTION or "").strip()
+    target_action = (expected_action or settings.TURNSTILE_EXPECTED_ACTION or "").strip().strip('"').strip("'")
     returned_action = str(data.get("action") or "").strip()
     if target_action and returned_action != target_action and (returned_action or settings.is_production or not secret.startswith(TURNSTILE_TEST_PREFIXES)):
+        _turnstile_logger.warning(
+            "Turnstile action mismatch: returned_action=%s expected_action=%s",
+            returned_action or "<empty>",
+            target_action,
+        )
         raise TurnstileVerificationError("Verification action mismatch.")
 
     return {"verified": "true", "hostname": returned_host, "action": returned_action or target_action}
