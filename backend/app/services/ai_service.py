@@ -513,6 +513,9 @@ def _invoke_openrouter(
             if resp.status_code == 404:
                 return {"text": None, "model": target_model, "latency_ms": latency_ms, "token_usage": None, "http_status": resp.status_code, "provider_error": _extract_provider_error(resp), "fallback_reason": "unsupported_model"}
             if resp.status_code == 400:
+                if attempt == 0 and "reasoning" in body:
+                    body.pop("reasoning", None)
+                    continue
                 err_detail = _extract_provider_error(resp)
                 reason = _bad_request_reason(resp)
                 return {"text": None, "model": target_model, "latency_ms": latency_ms, "token_usage": None, "http_status": resp.status_code, "provider_error": err_detail, "fallback_reason": reason}
@@ -584,7 +587,7 @@ def _invoke_gemini(
         gen_config = {
             "maxOutputTokens": max(settings.AI_MAX_TOKENS, 1400) if eff_level != "Instant" else settings.AI_MAX_TOKENS,
         }
-        if len(gem_supported) > 1 and eff_level in GEMINI_LEVEL_MAP:
+        if eff_level != "Instant" and len(gem_supported) > 1 and eff_level in GEMINI_LEVEL_MAP:
             gen_config["thinkingConfig"] = {"thinkingLevel": GEMINI_LEVEL_MAP[eff_level]}
 
     history_lines = []
@@ -621,6 +624,9 @@ def _invoke_gemini(
             if resp.status_code == 404:
                 return {"text": None, "model": target_model, "latency_ms": latency_ms, "token_usage": None, "http_status": resp.status_code, "provider_error": _extract_provider_error(resp), "fallback_reason": "unsupported_model"}
             if resp.status_code == 400:
+                if attempt == 0 and "thinkingConfig" in gen_config:
+                    gen_config.pop("thinkingConfig", None)
+                    continue
                 err_detail = _extract_provider_error(resp)
                 reason = _bad_request_reason(resp)
                 return {"text": None, "model": target_model, "latency_ms": latency_ms, "token_usage": None, "http_status": resp.status_code, "provider_error": err_detail, "fallback_reason": reason}

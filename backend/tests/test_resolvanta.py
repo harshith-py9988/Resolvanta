@@ -2782,3 +2782,30 @@ def test_production_ai_primary_secondary_and_local_fallback(monkeypatch):
         r3 = client.post("/api/ai/chat", json={"message": "DNS timeout", "provider": "auto"})
         assert r3.status_code == 200
         assert r3.json()["provider"] == "local_kb_tfidf"
+
+        # Gemini Instant must omit thinkingConfig to avoid HTTP 400 on 3.x Flash models
+        sent_configs = []
+
+        def fake_post_cfg(url, *args, **kwargs):
+            sent_configs.append(dict(kwargs["json"].get("generationConfig", {})))
+            req = httpx.Request("POST", url)
+            if len(sent_configs) == 2:
+                return httpx.Response(400, json={"error": {"message": "Unknown field thinkingConfig"}}, request=req)
+            return httpx.Response(
+                200,
+                json={"modelVersion": "gemini-3.8-flash", "candidates": [{"content": {"parts": [{"text": "OK"}]}}]},
+                request=req,
+            )
+
+        monkeypatch.setattr(ai_service.httpx, "post", fake_post_cfg)
+        ai_service._PROVIDER_COOLDOWNS.clear()
+        r4 = client.post("/api/ai/chat", json={"message": "DNS timeout", "provider": "gemini", "reasoning_level": "Instant"})
+        assert r4.status_code == 200
+        assert r4.json()["provider"] == "gemini"
+        assert "thinkingConfig" not in sent_configs[0]
+
+        # Medium retries without thinkingConfig if provider returns 400
+        r5 = ai_service._invoke_gemini("HTTP 502 error", reasoning_level="Medium")
+        assert r5["text"] == "OK"
+        assert "thinkingConfig" in sent_configs[1] and "thinkingConfig" not in sent_configs[2]
+        assert "thinkingConfig" in sent_configs[1] and "thinkingConfig" not in sent_configs[2]
