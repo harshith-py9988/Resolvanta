@@ -73,6 +73,7 @@ class Settings(BaseSettings):
         return str(value).strip().lower() in {"1", "true", "yes", "on"}
 
     AI_PROVIDER: str = "local"
+    AI_SECONDARY_PROVIDER: str = ""
     OPENROUTER_API_KEY: str = ""
     OPENROUTER_MODEL: str = ""
     GEMINI_API_KEY: str = ""

@@ -79,7 +79,6 @@ def ai_status():
     gemini_ready = bool(settings.GEMINI_API_KEY and settings.GEMINI_UNBILLED_PROJECT_CONFIRMED)
     external_enabled = bool(
         settings.AI_EXTERNAL_ENABLED
-        and not settings.is_production
         and settings.AI_PROVIDER in ("openrouter", "gemini")
     )
     provider_ready = (

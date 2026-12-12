@@ -434,7 +434,6 @@ def run_diagnostic_investigation(
     use_external = (
         provider_choice in ("auto", "openrouter", "gemini")
         and settings.AI_EXTERNAL_ENABLED
-        and not settings.is_production
     )
     if use_external:
         prov = settings.AI_PROVIDER if provider_choice == "auto" else provider_choice

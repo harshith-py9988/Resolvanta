@@ -25,6 +25,12 @@ services:
         value: "false"
       - key: AI_EXTERNAL_ENABLED
         value: "false"
+      - key: AI_PROVIDER
+        value: "local"
+      - key: AI_SECONDARY_PROVIDER
+        value: ""
+      - key: GEMINI_UNBILLED_PROJECT_CONFIRMED
+        value: "false"
       - key: TURNSTILE_ENABLED
         value: "true"
       - key: SECRET_KEY

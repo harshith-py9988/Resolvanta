@@ -57,3 +57,4 @@ npm run build
 - A Blueprint configuration is provided in `render.yaml` (`resolvanta-backend` + `resolvanta-frontend`), and `requirements.txt` exists at both repo root and `backend/requirements.txt`.
 - Set `BACKEND_INTERNAL_URL` on `resolvanta-frontend` to the internal or public URL of `resolvanta-backend`.
 - Set `DB_SSL_ENABLED=true` on `resolvanta-backend` when connecting to TiDB Cloud over TLS.
+- To enable Resolve AI in production, set `AI_EXTERNAL_ENABLED=true`, `AI_PROVIDER=openrouter`, `AI_SECONDARY_PROVIDER=gemini`, `OPENROUTER_API_KEY`, `GEMINI_API_KEY`, and `GEMINI_UNBILLED_PROJECT_CONFIRMED=true` in Render Environment Variables (only free-tier models are allowed; Local KB fallback stays automatic).

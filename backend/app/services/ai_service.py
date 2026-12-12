@@ -314,7 +314,7 @@ def _capture_quota_headers(provider: str, resp: Any) -> None:
 
 
 def _fetch_live_catalog(settings: Any) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, Any] | None]:
-    if not settings.AI_EXTERNAL_ENABLED or settings.is_production:
+    if not settings.AI_EXTERNAL_ENABLED:
         return [], [], None
     now = time.time()
     if _CATALOG_CACHE["expires_at"] > now:
@@ -686,7 +686,7 @@ def generate_ai_reply(
     if provider_choice == "local":
         return local_res
 
-    if not settings.AI_EXTERNAL_ENABLED or settings.is_production:
+    if not settings.AI_EXTERNAL_ENABLED:
         local_res["fallback_reason"] = "external_disabled"
         return local_res
 
@@ -697,8 +697,12 @@ def generate_ai_reply(
 
     providers_to_try = [primary]
     if provider_choice == "auto" and not model_choice:
-        secondary = "gemini" if primary == "openrouter" else "openrouter"
-        providers_to_try.append(secondary)
+        configured_secondary = (settings.AI_SECONDARY_PROVIDER or "").strip().lower()
+        if configured_secondary in ("openrouter", "gemini") and configured_secondary != primary:
+            providers_to_try.append(configured_secondary)
+        elif configured_secondary != "local":
+            secondary = "gemini" if primary == "openrouter" else "openrouter"
+            providers_to_try.append(secondary)
 
     # External providers get a fixed public topic, never visitor text, history or ticket fields.
     topics = ("DNS", "DHCP", "VPN", "Wi-Fi", "HTTP", "database", "network", "disk", "printer", "gateway")

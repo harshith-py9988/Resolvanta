@@ -2671,3 +2671,108 @@ def test_turnstile_production_hostname_normalization_and_render_host(monkeypatch
         raise AssertionError("Expected TurnstileVerificationError for unauthorized hostname")
     except gate.TurnstileVerificationError as exc:
         assert "hostname mismatch" in str(exc).lower()
+
+
+def test_production_ai_primary_secondary_and_local_fallback(monkeypatch):
+    import httpx
+
+    from app.core.config import get_settings
+    from app.services import ai_service
+
+    settings = get_settings()
+    ai_service._PROVIDER_COOLDOWNS.clear()
+    ai_service._CATALOG_CACHE["expires_at"] = 0.0
+    monkeypatch.setattr(settings, "APP_ENV", "production")
+    monkeypatch.setattr(settings, "ENABLE_DOCS", False)
+    monkeypatch.setattr(settings, "DEBUG", False)
+    monkeypatch.setattr(settings, "SECURE_COOKIES", True)
+    monkeypatch.setattr(settings, "SECRET_KEY", "prod-ai-test-secret-key-at-least-32-chars")
+    monkeypatch.setattr(settings, "AI_EXTERNAL_ENABLED", True)
+    monkeypatch.setattr(settings, "AI_PROVIDER", "openrouter")
+    monkeypatch.setattr(settings, "AI_SECONDARY_PROVIDER", "gemini")
+    monkeypatch.setattr(settings, "OPENROUTER_API_KEY", "sk-or-v1-test-key")
+    monkeypatch.setattr(settings, "OPENROUTER_MODEL", "openrouter/free")
+    monkeypatch.setattr(settings, "GEMINI_API_KEY", "AIzaTestGeminiKey")
+    monkeypatch.setattr(settings, "GEMINI_MODEL", "gemini-2.5-flash")
+    monkeypatch.setattr(settings, "GEMINI_UNBILLED_PROJECT_CONFIRMED", True)
+
+    state = {"or_fail": False, "gem_fail": False}
+
+    def fake_post(url, *args, **kwargs):
+        req = httpx.Request("POST", url)
+        if "openrouter.ai" in url:
+            if state["or_fail"]:
+                return httpx.Response(429, json={"error": {"message": "Rate limited"}}, request=req)
+            return httpx.Response(
+                200,
+                json={
+                    "model": "openrouter/free",
+                    "choices": [{"message": {"content": "Check DNS settings and flush cache."}}],
+                    "usage": {"prompt_tokens": 10, "completion_tokens": 12, "total_tokens": 22},
+                },
+                request=req,
+            )
+        if state["gem_fail"]:
+            return httpx.Response(503, json={"error": {"message": "Unavailable"}}, request=req)
+        return httpx.Response(
+            200,
+            json={
+                "modelVersion": "gemini-2.5-flash",
+                "candidates": [{"content": {"parts": [{"text": "Verify gateway and DNS server."}]}}],
+            },
+            request=req,
+        )
+
+    def fake_get(url, *args, **kwargs):
+        if "openrouter.ai/api/v1/models" in url:
+            return httpx.Response(
+                200,
+                json={
+                    "data": [
+                        {
+                            "id": "openrouter/free",
+                            "name": "OpenRouter Free",
+                            "pricing": {"prompt": "0", "completion": "0"},
+                            "architecture": {"output_modalities": ["text"]},
+                            "supported_parameters": [],
+                        }
+                    ]
+                },
+            )
+        if "generativelanguage.googleapis.com" in url:
+            return httpx.Response(
+                200,
+                json={
+                    "models": [
+                        {
+                            "name": "models/gemini-2.5-flash",
+                            "displayName": "Gemini 2.5 Flash",
+                            "supportedGenerationMethods": ["generateContent"],
+                            "thinking": True,
+                        }
+                    ]
+                },
+            )
+        return httpx.Response(200, json={"data": {"is_free_tier": True}})
+
+    monkeypatch.setattr(ai_service.httpx, "get", fake_get)
+    monkeypatch.setattr(ai_service.httpx, "post", fake_post)
+
+    with TestClient(app) as client:
+        st = client.get("/api/ai/status").json()
+        assert st["external_enabled"] is True
+        assert st["status"] == "enabled"
+
+        r1 = client.post("/api/ai/chat", json={"message": "DNS issue with user@example.com", "provider": "auto"})
+        assert r1.status_code == 200
+        assert r1.json()["provider"] == "openrouter"
+
+        state["or_fail"] = True
+        r2 = client.post("/api/ai/chat", json={"message": "VPN timeout", "provider": "auto"})
+        assert r2.status_code == 200
+        assert r2.json()["provider"] == "gemini"
+
+        state["gem_fail"] = True
+        r3 = client.post("/api/ai/chat", json={"message": "DNS timeout", "provider": "auto"})
+        assert r3.status_code == 200
+        assert r3.json()["provider"] == "local_kb_tfidf"
