@@ -1,5 +1,9 @@
 # Changelog — Resolvanta
 
+## v2.5.5 — Responsive Experience & Stability Update (2026-12-12)
+- **Full-Screen Mobile Resolve AI**: Added full-screen `100dvh` mobile drawer, expanded desktop drawer, `sessionStorage` conversation continuity, and clean single-line pill/model truncation.
+- **Responsive Layout & Light/Dark Themes**: Added Light/Dark theme support across public pages, polished hero/card surfaces, and prevented horizontal table clipping across 360px–1440px viewports.
+
 ## 2026-12-12 | v2.5.0 independent release audit
 
 Fixed v2.5.0 queue validation, version consistency, database credential encoding, workspace accessibility and deployment configuration. Retired the obsolete backend Vite fallback.

@@ -2404,12 +2404,12 @@ def test_backend_modernization_health_readiness_correlation_and_pagination():
     with TestClient(app) as c:
         h = c.get("/health", headers={"X-Request-ID": "req-trace-123"})
         assert h.status_code == 200
-        assert h.json()["version"] == "2.5.0"
+        assert h.json()["version"] == "2.5.5"
         assert h.headers.get("x-request-id") == "req-trace-123"
 
         r = c.get("/health/ready", headers={"X-Request-ID": "bad/../../id"})
         assert r.status_code == 200
-        assert r.json() == {"status": "ready", "database": "connected", "version": "2.5.0"}
+        assert r.json() == {"status": "ready", "database": "connected", "version": "2.5.5"}
         assert r.headers.get("x-request-id") and r.headers["x-request-id"] != "bad/../../id"
 
         assert c.post("/api/guest/session").status_code == 200
@@ -2871,4 +2871,4 @@ def test_release_queue_and_database_configuration():
 
     with TestClient(app) as client:
         assert client.get("/workspace/incidents").status_code == 404
-        assert client.get("/health").json()["version"] == "2.5.0"
+        assert client.get("/health").json()["version"] == "2.5.5"

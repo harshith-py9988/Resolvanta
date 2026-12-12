@@ -53,7 +53,7 @@ async def lifespan(app: FastAPI):
 def create_app(*, staff_login: bool = False) -> FastAPI:
     app = FastAPI(
         title="Resolvanta — IT Operations, Service Management & Live Diagnostics API",
-        version="2.5.0",
+        version="2.5.5",
         docs_url="/docs" if settings.ENABLE_DOCS else None,
         redoc_url="/redoc" if settings.ENABLE_DOCS else None,
         openapi_url="/openapi.json" if settings.ENABLE_DOCS else None,
@@ -88,13 +88,13 @@ def create_app(*, staff_login: bool = False) -> FastAPI:
 
     @app.get("/health", tags=["System"])
     def health_check():
-        return {"status": "ok", "service": "Resolvanta API", "version": "2.5.0"}
+        return {"status": "ok", "service": "Resolvanta API", "version": "2.5.5"}
 
     @app.get("/health/ready", tags=["System"])
     def readiness_check(db: Session = Depends(get_db)):
         try:
             db.execute(text("SELECT 1"))
-            return {"status": "ready", "database": "connected", "version": "2.5.0"}
+            return {"status": "ready", "database": "connected", "version": "2.5.5"}
         except SQLAlchemyError:
             return JSONResponse(
                 status_code=503,

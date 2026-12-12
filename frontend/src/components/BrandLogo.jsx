@@ -37,8 +37,8 @@ export function BrandIcon({ size = 30 }) {
 }
 
 export default function BrandLogo({ variant = "wordmark", dark = true }) {
-  const titleColor = dark ? "#F0F5F3" : "#10151D";
-  const subColor = dark ? "#A0B5B5" : "#44585D";
+  const titleColor = dark ? "var(--cloud-white, #F0F5F3)" : "#10151D";
+  const subColor = dark ? "var(--silver-sage, #A0B5B5)" : "#44585D";
 
   if (variant === "icon") {
     return <BrandIcon size={30} />;
@@ -58,7 +58,7 @@ export default function BrandLogo({ variant = "wordmark", dark = true }) {
             color: titleColor,
           }}
         >
-          Resolv<span style={{ color: dark ? "#7ADCC4" : "#18242C" }}>anta</span>
+          Resolv<span style={{ color: dark ? "var(--seafoam, #7ADCC4)" : "#18242C" }}>anta</span>
         </div>
         {variant === "full" && (
           <div style={{ fontSize: "0.76rem", color: subColor, marginTop: 2 }}>

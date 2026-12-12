@@ -1,6 +1,6 @@
 # Resolvanta — IT Service Desk, Incident Management & Live Diagnostics
 
-**Resolvanta (v2.5.0)** is a local-first, privacy-focused IT Help Desk, Ticketing Queue, Public Website Diagnostics, Knowledge Base, and SLA Analytics platform built with **Next.js (App Router, TypeScript, Tailwind CSS, Radix UI, TanStack Table, Recharts)**, **FastAPI**, and **TiDB/MariaDB/SQLite**.
+**Resolvanta (v2.5.5)** is a local-first, privacy-focused IT Help Desk, Ticketing Queue, Public Website Diagnostics, Knowledge Base, and SLA Analytics platform built with **Next.js (App Router, TypeScript, Tailwind CSS, Radix UI, TanStack Table, Recharts)**, **FastAPI**, and **TiDB/MariaDB/SQLite**.
 
 ## Key Features
 - **Login-Free Guest Workspace**: Visitors launch `/workspace` through a **Cloudflare Turnstile** security check and get an isolated anonymous guest session with `HttpOnly` cookies, `X-CSRF-Token` protection, and 26 realistic practice tickets.
@@ -10,7 +10,7 @@
 - **Service Operations & Analytics**: Problem and change tracking, fictional IT asset inventory, service dependency map, workflow rules, observability, and SQL-backed SLA metrics.
 
 ## Tech Stack
-- **Frontend**: Next.js 16.5.1 (App Router, JavaScript/JSX), React 18, custom dark-theme CSS.
+- **Frontend**: Next.js 16.5.1 (App Router, JSX/TypeScript), React 18, Tailwind CSS, Radix UI, TanStack Table, Recharts, Light/Dark themes.
 - **Backend**: Python 3.11+, FastAPI, SQLAlchemy 2.0, Alembic, Pydantic, HTTPX.
 - **Database**: MariaDB / MySQL (local) or SQLite (isolated tests).
 

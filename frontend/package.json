@@ -1,7 +1,7 @@
 {
   "name": "resolvanta-frontend",
   "private": true,
-  "version": "2.5.0",
+  "version": "2.5.5",
   "type": "module",
   "scripts": {
     "dev": "next dev -H 127.0.0.1 -p 5173",

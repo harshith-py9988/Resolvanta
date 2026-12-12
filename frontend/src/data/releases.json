@@ -1,6 +1,25 @@
 {
-  "currentVersion": "2.5.0",
+  "currentVersion": "2.5.5",
   "releases": [
+    {
+      "version": "2.5.5",
+      "date": "2026-12-12",
+      "title": "Responsive Experience, Full-Screen Mobile Resolve AI & Light/Dark Polish",
+      "new_features": [
+        "Upgraded Resolve AI on mobile into a full-screen chat drawer with safe-area padding, keyboard-aware auto-scroll, and session-persistent conversation history.",
+        "Extended Light and Dark theme support across all public website pages as well as the workspace."
+      ],
+      "improvements": [
+        "Expanded desktop Resolve AI panel sizing, eliminated pill/badge wrapping, and added single-line model truncation with smooth scrolling.",
+        "Made ticket tables compact and responsive across 360px to 1440px screens without horizontal clipping."
+      ],
+      "bug_fixes": [
+        "Fixed Free Tier pill wrapping and Resolve AI model selector clipping on narrow mobile viewports."
+      ],
+      "security_updates": [
+        "Preserved all Turnstile verification, workspace isolation, SSRF, and backend-only API key protections."
+      ]
+    },
     {
       "version": "2.5.0",
       "date": "2026-12-12",

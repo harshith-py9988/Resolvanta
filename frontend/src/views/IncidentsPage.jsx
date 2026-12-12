@@ -385,6 +385,7 @@ export default function IncidentsPage({ user }) {
       {
         accessorKey: "ticket_type",
         header: "Type",
+        meta: { className: "hide-md" },
         cell: ({ row }) => (
           <Badge tone={row.original.ticket_type === "Service Request" ? "info" : "default"}>
             {row.original.ticket_type === "Service Request" ? "Request" : "Incident"}
@@ -394,6 +395,7 @@ export default function IncidentsPage({ user }) {
       {
         accessorKey: "queue_name",
         header: "Queue",
+        meta: { className: "hide-md" },
         cell: ({ row }) => <span style={{ fontSize: "0.78rem" }}>{row.original.queue_name || "General L1"}</span>,
       },
       {
@@ -416,6 +418,7 @@ export default function IncidentsPage({ user }) {
       {
         accessorKey: "escalation_level",
         header: "Tier",
+        meta: { className: "hide-md" },
         cell: ({ row }) => <span className="mono">{row.original.escalation_level || "L1"}</span>,
       },
       {
@@ -426,6 +429,7 @@ export default function IncidentsPage({ user }) {
       {
         accessorKey: "created_at",
         header: "Created",
+        meta: { className: "hide-md" },
         cell: ({ row }) => new Date(row.original.created_at).toLocaleDateString(),
       },
     ],
@@ -1181,6 +1185,7 @@ export default function IncidentsPage({ user }) {
                     {hg.headers.map((header) => (
                       <th
                         key={header.id}
+                        className={header.column.columnDef.meta?.className || ""}
                         aria-sort={{ asc: "ascending", desc: "descending" }[header.column.getIsSorted()]}
                       >
                         <button type="button" className="sort-heading" onClick={header.column.getToggleSortingHandler()}>
@@ -1200,7 +1205,7 @@ export default function IncidentsPage({ user }) {
                     onClick={() => openDetail(row.original.id)}
                   >
                     {row.getVisibleCells().map((cell) => (
-                      <td key={cell.id}>
+                      <td key={cell.id} className={cell.column.columnDef.meta?.className || ""}>
                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                       </td>
                     ))}

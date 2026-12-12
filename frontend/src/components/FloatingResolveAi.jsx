@@ -24,6 +24,13 @@ const SUGGESTED_QUESTIONS = [
 ];
 
 const PREFS_KEY = "resolvanta_ai_prefs";
+const HISTORY_KEY = "resolvanta_ai_history_v2";
+const INITIAL_BOT_MSG = {
+  role: "bot",
+  text: "Hello! I am Resolve AI. Ask me about IT troubleshooting, diagnostic commands, or navigating Resolvanta.",
+  response_source: "Local Conversational",
+  references: [],
+};
 const ALL_REASONING = ["Instant", "Medium", "High", "Extra High"];
 
 const FALLBACK_EXPLANATIONS = {
@@ -137,14 +144,15 @@ export default function FloatingResolveAi({ open, onToggle }) {
   });
 
   const [input, setInput] = useState("");
-  const [messages, setMessages] = useState([
-    {
-      role: "bot",
-      text: "Hello! I am Resolve AI. Ask me about IT troubleshooting, diagnostic commands, or navigating Resolvanta.",
-      response_source: "Local Conversational",
-      references: [],
-    },
-  ]);
+  const [messages, setMessages] = useState(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(HISTORY_KEY) || "null");
+      if (Array.isArray(saved) && saved.length > 0) return saved.slice(-30);
+    } catch {
+      // Ignore storage errors
+    }
+    return [INITIAL_BOT_MSG];
+  });
   const [loading, setLoading] = useState(false);
   const [lastQuery, setLastQuery] = useState("");
   const [error, setError] = useState("");
@@ -167,6 +175,14 @@ export default function FloatingResolveAi({ open, onToggle }) {
       // Ignore storage errors
     }
   }, [providerChoice, modelChoice, reasoningChoice]);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(HISTORY_KEY, JSON.stringify(messages.slice(-30)));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [messages]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -295,14 +311,20 @@ export default function FloatingResolveAi({ open, onToggle }) {
   function clearChat() {
     setError("");
     setOpenInfoIdx(null);
-    setMessages([
+    const reset = [
       {
         role: "bot",
         text: "Conversation cleared. Ask any IT troubleshooting or Knowledge Base question.",
         response_source: "Local Conversational",
         references: [],
       },
-    ]);
+    ];
+    setMessages(reset);
+    try {
+      sessionStorage.setItem(HISTORY_KEY, JSON.stringify(reset));
+    } catch {
+      // Ignore storage errors
+    }
   }
 
   return (
@@ -333,11 +355,11 @@ export default function FloatingResolveAi({ open, onToggle }) {
                 {headerStatusText}
               </div>
             </div>
-            <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
+            <div style={{ display: "flex", gap: 4, alignItems: "center", flexShrink: 0 }}>
               <button
                 type="button"
                 className={`ai-pill-btn ${quotaOpen ? "active" : ""}`}
-                style={{ padding: "3px 8px", fontSize: "0.68rem" }}
+                style={{ padding: "4px 9px", fontSize: "0.7rem" }}
                 onClick={() => setQuotaOpen((v) => !v)}
                 aria-expanded={quotaOpen}
                 title="View Free Tier quota and availability"
@@ -608,18 +630,19 @@ export default function FloatingResolveAi({ open, onToggle }) {
                 maxLength={1000}
                 aria-label="Message Resolve AI"
               />
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, minWidth: 0 }}>
                 <button
                   type="button"
                   className="ai-pill-btn"
+                  style={{ minWidth: 0, flexShrink: 1, overflow: "hidden" }}
                   aria-expanded={selectorOpen}
                   aria-label="Select AI provider, model, and reasoning"
                   onClick={() => setSelectorOpen((v) => !v)}
                 >
-                  <span className="mono">
+                  <span className="mono" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                     {effectiveProvider === "local" ? "Local KB" : `${activeModelObj.id} • ${effectiveReasoning}`}
                   </span>
-                  <ChevronDown size={12} />
+                  <ChevronDown size={12} style={{ flexShrink: 0 }} />
                 </button>
 
                 {loading ? (
