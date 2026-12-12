@@ -2693,7 +2693,7 @@ def test_production_ai_primary_secondary_and_local_fallback(monkeypatch):
     monkeypatch.setattr(settings, "OPENROUTER_API_KEY", "sk-or-v1-test-key")
     monkeypatch.setattr(settings, "OPENROUTER_MODEL", "openrouter/free")
     monkeypatch.setattr(settings, "GEMINI_API_KEY", "AIzaTestGeminiKey")
-    monkeypatch.setattr(settings, "GEMINI_MODEL", "gemini-2.5-flash")
+    monkeypatch.setattr(settings, "GEMINI_MODEL", "gemini-3.8-flash")
     monkeypatch.setattr(settings, "GEMINI_UNBILLED_PROJECT_CONFIRMED", True)
 
     state = {"or_fail": False, "gem_fail": False}
@@ -2717,7 +2717,7 @@ def test_production_ai_primary_secondary_and_local_fallback(monkeypatch):
         return httpx.Response(
             200,
             json={
-                "modelVersion": "gemini-2.5-flash",
+                "modelVersion": "gemini-3.8-flash",
                 "candidates": [{"content": {"parts": [{"text": "Verify gateway and DNS server."}]}}],
             },
             request=req,
@@ -2749,7 +2749,13 @@ def test_production_ai_primary_secondary_and_local_fallback(monkeypatch):
                             "displayName": "Gemini 2.5 Flash",
                             "supportedGenerationMethods": ["generateContent"],
                             "thinking": True,
-                        }
+                        },
+                        {
+                            "name": "models/gemini-3.8-flash",
+                            "displayName": "Gemini 3.8 Flash",
+                            "supportedGenerationMethods": ["generateContent"],
+                            "thinking": True,
+                        },
                     ]
                 },
             )

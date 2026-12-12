@@ -550,8 +550,9 @@ def _invoke_gemini(
 ) -> dict[str, Any]:
     settings = get_settings()
     _, gem_models, _ = _fetch_live_catalog(settings)
-    default_gem = gem_models[0]["id"] if gem_models else "gemini-3.5-flash-lite"
     ids = {m["id"] for m in gem_models}
+    preferred_gem = ("gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-flash-latest")
+    default_gem = next((pid for pid in preferred_gem if pid in ids), gem_models[0]["id"] if gem_models else "gemini-3.8-flash")
     target_model = model_override or (settings.GEMINI_MODEL if settings.GEMINI_MODEL in ids else default_gem)
     if not settings.AI_EXTERNAL_ENABLED:
         return {"text": None, "model": None, "latency_ms": None, "token_usage": None, "http_status": None, "provider_error": None, "fallback_reason": "external_disabled"}
