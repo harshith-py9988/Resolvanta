@@ -80,7 +80,7 @@ jobs:
         with:
           image-ref: resolvanta:v2.5.0-ci
           format: json
-          output: /tmp/trivy.json
+          output: trivy-results.json
           exit-code: "0"
           ignore-unfixed: true
           vuln-type: os,library
@@ -90,7 +90,7 @@ jobs:
         run: |
           python3 - <<'EOF'
           import json
-          with open("/tmp/trivy.json") as f:
+          with open("trivy-results.json") as f:
               data = json.load(f)
           vulns = []
           for res in data.get("Results", []):
