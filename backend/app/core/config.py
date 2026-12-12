@@ -97,7 +97,11 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins_list(self) -> list[str]:
-        return [o.strip() for o in self.CORS_ALLOW_ORIGINS.split(",") if o.strip()]
+        origins = [o.strip().rstrip("/") for o in self.CORS_ALLOW_ORIGINS.split(",") if o.strip()]
+        render_url = os.environ.get("RENDER_EXTERNAL_URL", "").strip().rstrip("/")
+        if render_url.startswith(("http://", "https://")) and "*" not in render_url and render_url not in origins:
+            origins.append(render_url)
+        return origins
 
     @property
     def sqlalchemy_database_url(self) -> str:

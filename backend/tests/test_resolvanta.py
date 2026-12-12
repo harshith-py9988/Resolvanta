@@ -2615,3 +2615,22 @@ def test_public_chat_stays_local_before_verification(monkeypatch):
         assert response.status_code == 200
         assert response.json()["provider"] == "local_kb_tfidf"
         assert client.post("/api/ai/chat", json={"message": "DNS issue", "incident_id": 1}).status_code == 401
+
+
+def test_render_external_url_and_trailing_slash_csrf_origin(monkeypatch):
+    from app.core.config import get_settings
+
+    settings = get_settings()
+    monkeypatch.setattr(settings, "CORS_ALLOW_ORIGINS", "https://custom.example.com/")
+    monkeypatch.setenv("RENDER_EXTERNAL_URL", "https://resolvanta.onrender.com/")
+    assert "https://custom.example.com" in settings.cors_origins_list
+    assert "https://resolvanta.onrender.com" in settings.cors_origins_list
+
+    with TestClient(app) as client:
+        res = client.post(
+            "/api/ai/chat",
+            headers={"Origin": "https://resolvanta.onrender.com"},
+            json={"message": "hi", "provider": "auto"},
+        )
+        assert res.status_code == 200
+        assert res.json()["mode"] == "local_conversational"
