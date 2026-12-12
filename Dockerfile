@@ -25,7 +25,7 @@ RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/
 COPY --from=frontend-builder /usr/local/bin/node /usr/local/bin/node
 
 COPY backend/requirements.txt /app/backend/requirements.txt
-RUN pip install --no-cache-dir --upgrade pip "setuptools>=78.1.1" wheel && pip install --no-cache-dir -r /app/backend/requirements.txt && pip uninstall -y setuptools && find /usr /root -iname "*setuptools*" -exec rm -rf {} + || true
+RUN pip install --no-cache-dir --upgrade pip wheel && pip install --no-cache-dir -r /app/backend/requirements.txt && rm -rf /usr/local/lib/python3.11/ensurepip /usr/local/lib/python3.11/site-packages/setuptools* && find /usr /var /root -depth -iname "*setuptools*" -exec rm -rf {} + 2>/dev/null || true
 
 COPY backend /app/backend
 COPY --from=frontend-builder /app/frontend/package.json /app/frontend/package.json

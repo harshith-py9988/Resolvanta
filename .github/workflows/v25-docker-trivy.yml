@@ -95,7 +95,7 @@ jobs:
           vulns = []
           for res in data.get("Results", []):
               for v in res.get("Vulnerabilities", []):
-                  vulns.append(f"{v.get('Severity')} {v.get('VulnerabilityID')} {v.get('PkgName')} ({v.get('InstalledVersion')} -> {v.get('FixedVersion')})")
+                  vulns.append(f"{v.get('Severity')} {v.get('VulnerabilityID')} {v.get('PkgName')} ({v.get('InstalledVersion')} -> {v.get('FixedVersion')}) in {res.get('Target')} [{v.get('PkgPath', '')}]")
           for item in vulns[:15]:
               print(f"::error::{item}")
           if vulns:
