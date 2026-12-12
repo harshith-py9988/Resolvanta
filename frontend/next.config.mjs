@@ -1,4 +1,7 @@
 /** @type {import('next').NextConfig} */
+const rawBackendUrl = (process.env.BACKEND_INTERNAL_URL || "http://127.0.0.1:8000").trim().replace(/\/+$/, "");
+const backendBaseUrl = /^https?:\/\//i.test(rawBackendUrl) ? rawBackendUrl : "http://127.0.0.1:8000";
+
 const nextConfig = {
   poweredByHeader: false,
   images: {
@@ -21,15 +24,15 @@ const nextConfig = {
     return [
       {
         source: "/api/:path*",
-        destination: "http://127.0.0.1:8000/api/:path*",
+        destination: `${backendBaseUrl}/api/:path*`,
       },
       {
         source: "/health",
-        destination: "http://127.0.0.1:8000/health",
+        destination: `${backendBaseUrl}/health`,
       },
       {
         source: "/health/:path*",
-        destination: "http://127.0.0.1:8000/health/:path*",
+        destination: `${backendBaseUrl}/health/:path*`,
       },
     ];
   },

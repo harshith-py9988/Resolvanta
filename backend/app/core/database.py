@@ -2,6 +2,7 @@
 
 from collections.abc import Generator
 
+import certifi
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
@@ -19,6 +20,8 @@ def _build_connect_args() -> dict:
     connect_args: dict = {}
     if settings.DB_SSL_CA:
         connect_args["ssl"] = {"ca": settings.DB_SSL_CA}
+    elif settings.DB_SSL_ENABLED:
+        connect_args["ssl"] = {"ca": certifi.where()}
     return connect_args
 
 
@@ -40,6 +43,8 @@ def create_db_engine(url: str | None = None):
         kwargs["pool_timeout"] = 30
         if settings.DB_SSL_CA:
             kwargs["connect_args"] = {"ssl": {"ca": settings.DB_SSL_CA}}
+        elif settings.DB_SSL_ENABLED:
+            kwargs["connect_args"] = {"ssl": {"ca": certifi.where()}}
     return create_engine(db_url, **kwargs)
 
 

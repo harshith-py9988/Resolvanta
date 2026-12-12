@@ -52,3 +52,8 @@ cd frontend
 npm run lint
 npm run build
 ```
+
+## 5. Render Deployment Notes
+- A Blueprint configuration is provided in `render.yaml` (`resolvanta-backend` + `resolvanta-frontend`), and `requirements.txt` exists at both repo root and `backend/requirements.txt`.
+- Set `BACKEND_INTERNAL_URL` on `resolvanta-frontend` to the internal or public URL of `resolvanta-backend`.
+- Set `DB_SSL_ENABLED=true` on `resolvanta-backend` when connecting to TiDB Cloud over TLS.

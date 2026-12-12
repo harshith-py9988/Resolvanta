@@ -2,6 +2,7 @@
 
 from logging.config import fileConfig
 
+import certifi
 from sqlalchemy import engine_from_config, pool
 
 from alembic import context
@@ -40,6 +41,8 @@ def run_migrations_online() -> None:
     connect_args = {}
     if settings.DB_SSL_CA:
         connect_args["ssl"] = {"ca": settings.DB_SSL_CA}
+    elif settings.DB_SSL_ENABLED:
+        connect_args["ssl"] = {"ca": certifi.where()}
 
     connectable = engine_from_config(
         cfg_section,

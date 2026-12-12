@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     DB_PASSWORD: str = ""
     DB_NAME: str = "resolvanta_local"
     DB_SSL_CA: str = ""
+    DB_SSL_ENABLED: bool = False
     DATABASE_URL_OVERRIDE: str = ""
 
     # Session & Cookies
