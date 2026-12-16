@@ -1,6 +1,6 @@
 import React from "react";
 
-export function BrandIcon({ size = 30 }) {
+export function BrandIcon({ size = 32 }) {
   return (
     <svg
       width={size}
@@ -10,24 +10,30 @@ export function BrandIcon({ size = 30 }) {
       xmlns="http://www.w3.org/2000/svg"
       aria-label="Resolvanta logo mark"
     >
-      <rect width="40" height="40" rx="10" fill="#10151D" />
-      <rect x="1.5" y="1.5" width="37" height="37" rx="8.5" stroke="#263844" strokeWidth="1.5" />
+      <defs>
+        <linearGradient id="resv-bg" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#161B2B" />
+          <stop offset="100%" stopColor="#262254" />
+        </linearGradient>
+      </defs>
+      <rect width="40" height="40" rx="11" fill="url(#resv-bg)" />
+      <rect x="1.5" y="1.5" width="37" height="37" rx="9.5" stroke="#6156C8" strokeOpacity="0.65" strokeWidth="1.5" />
       <path
-        d="M10.5 14.5L15 19L10.5 23.5"
-        stroke="#F0F5F3"
-        strokeWidth="2.4"
+        d="M11 14L16 19L11 24"
+        stroke="#B9B2F5"
+        strokeWidth="2.5"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <path
-        d="M17 23.5H20.5"
-        stroke="#7ADCC4"
+        d="M17.5 24H21"
+        stroke="#F7F6FC"
         strokeWidth="2.2"
         strokeLinecap="round"
       />
       <path
-        d="M20.5 19L24.5 23L31 14"
-        stroke="#C9F5AD"
+        d="M21 19.5L25 23.5L31 14.5"
+        stroke="#16866D"
         strokeWidth="2.8"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -36,32 +42,33 @@ export function BrandIcon({ size = 30 }) {
   );
 }
 
-export default function BrandLogo({ variant = "wordmark", dark = true }) {
-  const titleColor = dark ? "var(--cloud-white, #F0F5F3)" : "#10151D";
-  const subColor = dark ? "var(--silver-sage, #A0B5B5)" : "#44585D";
+export default function BrandLogo({ variant = "wordmark", dark = false }) {
+  const titleColor = dark ? "#F7F6FC" : "var(--text-primary, #161B2B)";
+  const accentColor = dark ? "#B9B2F5" : "var(--indigo, #6156C8)";
+  const subColor = dark ? "#B9B2F5" : "var(--slate, #667085)";
 
   if (variant === "icon") {
-    return <BrandIcon size={30} />;
+    return <BrandIcon size={32} />;
   }
 
   return (
     <div style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
-      <BrandIcon size={variant === "full" ? 38 : 30} />
+      <BrandIcon size={variant === "full" ? 38 : 32} />
       <div>
         <div
           style={{
-            fontFamily: '"Plus Jakarta Sans", sans-serif',
+            fontFamily: 'var(--font-brand, "Outfit", sans-serif)',
             fontWeight: 800,
-            fontSize: variant === "full" ? "1.28rem" : "1.06rem",
-            letterSpacing: "-0.025em",
-            lineHeight: 1.1,
+            fontSize: variant === "full" ? "1.32rem" : "1.12rem",
+            letterSpacing: "-0.03em",
+            lineHeight: 1.05,
             color: titleColor,
           }}
         >
-          Resolv<span style={{ color: dark ? "var(--seafoam, #7ADCC4)" : "#18242C" }}>anta</span>
+          Resolv<span style={{ color: accentColor }}>anta</span>
         </div>
         {variant === "full" && (
-          <div style={{ fontSize: "0.76rem", color: subColor, marginTop: 2 }}>
+          <div style={{ fontSize: "0.75rem", color: subColor, marginTop: 2, fontWeight: 500 }}>
             IT Service Desk &amp; Incident Management
           </div>
         )}

@@ -336,7 +336,7 @@ export default function FloatingResolveAi({ open, onToggle }) {
         aria-label={open ? "Close Resolve AI" : "Open Resolve AI"}
         onClick={() => onToggle(!open)}
       >
-        <Bot size={18} color="#7ADCC4" />
+        <Bot size={18} color="#B9B2F5" />
         <span>Resolve AI</span>
       </button>
 
@@ -349,7 +349,7 @@ export default function FloatingResolveAi({ open, onToggle }) {
           <div className="ai-drawer-header">
             <div style={{ minWidth: 0 }}>
               <div style={{ fontWeight: 700, fontSize: "0.9rem", display: "flex", alignItems: "center", gap: 6 }}>
-                <Bot size={16} color="#7ADCC4" /> Resolve AI
+                <Bot size={16} color="#B9B2F5" /> Resolve AI
               </div>
               <div className="mono" style={{ fontSize: "0.68rem", color: "var(--seafoam)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                 {headerStatusText}

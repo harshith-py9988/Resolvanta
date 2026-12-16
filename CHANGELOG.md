@@ -1,5 +1,9 @@
 # Changelog — Resolvanta
 
+## v1.0.0 — Fresh Product Release (2026-12-16)
+- **Visual System**: Retired the v2.5.5 design for a Porcelain (`#F7F6FC`), Midnight Ink (`#161B2B`), Royal Indigo (`#6156C8`), Soft Lavender (`#B9B2F5`), Slate (`#667085`), and Emerald (`#16866D`) palette with `Outfit`, `Plus Jakarta Sans`, and `DM Sans` typography.
+- **Redesigned Layouts**: Centered editorial hero + metric strip, vertical-rail workflow spotlight, asymmetric bento capabilities, split Turnstile security gateway, Operations Command Center banner/bento, and full-screen mobile / expandable desktop Resolve AI.
+
 ## v2.5.5 — Responsive Experience & Stability Update (2026-12-12)
 - **Full-Screen Mobile Resolve AI**: Added full-screen `100dvh` mobile drawer, expanded desktop drawer, `sessionStorage` conversation continuity, and clean single-line pill/model truncation.
 - **Responsive Layout & Light/Dark Themes**: Added Light/Dark theme support across public pages, polished hero/card surfaces, and prevented horizontal table clipping across 360px–1440px viewports.

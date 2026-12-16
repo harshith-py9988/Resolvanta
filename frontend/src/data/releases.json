@@ -1,126 +1,24 @@
 {
-  "currentVersion": "2.5.5",
+  "currentVersion": "1.0.0",
   "releases": [
     {
-      "version": "2.5.5",
-      "date": "2026-12-12",
-      "title": "Responsive Experience, Full-Screen Mobile Resolve AI & Light/Dark Polish",
+      "version": "1.0.0",
+      "date": "2026-12-16",
+      "title": "Resolvanta v1.0.0 — Modern IT Service Desk, Live Diagnostics & Resolve AI",
       "new_features": [
-        "Upgraded Resolve AI on mobile into a full-screen chat drawer with safe-area padding, keyboard-aware auto-scroll, and session-persistent conversation history.",
-        "Extended Light and Dark theme support across all public website pages as well as the workspace."
+        "Launched the Porcelain and Midnight Ink design system with Royal Indigo, Soft Lavender, and Emerald accents, Outfit branding, Plus Jakarta Sans headings, and DM Sans body typography.",
+        "Complete IT Help Desk with 6 technician queues, Service Request and Incident ticket types, Impact × Urgency SLA priority matrix, L1/L2 escalation, and 26 practice tickets per guest session.",
+        "Safe public website diagnostics (DNS, HTTP, SSL/TLS, redirects, and headers) in an isolated worker, searchable Knowledge Base, SQL-backed Analytics with CSV exports, and Resolve AI (full-screen on mobile, expandable on desktop) with Local KB fallback."
       ],
       "improvements": [
-        "Expanded desktop Resolve AI panel sizing, eliminated pill/badge wrapping, and added single-line model truncation with smooth scrolling.",
-        "Made ticket tables compact and responsive across 360px to 1440px screens without horizontal clipping."
+        "Centered editorial homepage with interactive vertical-rail workflow showcase, asymmetric bento capabilities, split What's New & FAQ, and Light/Dark theme switcher across all pages.",
+        "Redesigned Operations Command Center with quick actions, accented KPIs, telemetry strip, and responsive ticket tables across 360px to 1440px screens."
       ],
       "bug_fixes": [
-        "Fixed Free Tier pill wrapping and Resolve AI model selector clipping on narrow mobile viewports."
+        "Standardised Light and Dark theme contrast across all public pages, navigation bars, and workspace views."
       ],
       "security_updates": [
-        "Preserved all Turnstile verification, workspace isolation, SSRF, and backend-only API key protections."
-      ]
-    },
-    {
-      "version": "2.5.0",
-      "date": "2026-12-12",
-      "title": "Help Desk Queues, Service Requests, 26 Practice Tickets & Light/Dark UI",
-      "new_features": [
-        "Added 6 technician queues (General L1, Email & Collaboration, VPN & Network, Hardware & Requests, Permissions & Access, L2 Escalated) and Service Request vs Incident ticket types.",
-        "Seeded 26 realistic help desk practice tickets per guest workspace covering Outlook, printers, Wi-Fi, VPN, MFA, hardware requests, and permissions.",
-        "Upgraded ticket lists with TanStack Table sorting, Zod-validated ticket forms, Recharts analytics charts, and a Light/Dark theme switcher."
-      ],
-      "improvements": [
-        "Gradual TypeScript, Tailwind CSS, and Radix UI / shadcn-style component integration with keyboard-accessible queue filters and ticket sorting.",
-        "Added Ticket Type, Queue, and Resolution Summary columns to sanitized CSV portfolio exports."
-      ],
-      "bug_fixes": [
-        "Auto-routes L2 and L3 escalations to the L2 Escalated queue."
-      ],
-      "security_updates": [
-        "Added Alembic migration 2500010001 preserving existing TiDB/MariaDB records, with full CSRF, SSRF, and Turnstile protections intact."
-      ]
-    },
-    {
-      "version": "2.0.0",
-      "date": "2026-12-11",
-      "title": "Operations Dashboard, Service Map, Automation & Secure Entry",
-      "new_features": [
-        "Upgraded Dashboard into a central Operations view showing active tickets, SLA warnings, recent checks, and AI status.",
-        "Added Service Dependency Map, Workflow Automation rules, Lightweight Observability, and Incident War Room timelines.",
-        "Added API Testing Studio collections, request history, before/after comparison, Command Palette (Ctrl+K), Notification Center, and filtered Analytics."
-      ],
-      "improvements": [
-        "Migrated frontend to Next.js App Router with grouped collapsible navigation (Overview, Operations, Intelligence), breadcrumbs, skeleton loaders, and simple, clear wording across all pages."
-      ],
-      "bug_fixes": [
-        "Fixed stale build chunk handling and ensured /workspace pages never serve cached HTML."
-      ],
-      "security_updates": [
-        "Added Cloudflare Turnstile verification at workspace entry with server-side validation, replay protection, and CSP updates while keeping guest access login-free.",
-        "Strictly separated private learning files from public routes, APIs, and frontend bundles."
-      ]
-    },
-    {
-      "version": "1.5.0",
-      "date": "2026-12-09",
-      "title": "Live Diagnostics Center & Public Destination Policy",
-      "new_features": [
-        "Added SSRF-protected Live Diagnostics Center (/workspace/diagnostics) for DNS, HTTP, SSL/TLS, API checks, and same-origin link validation.",
-        "Added bounded AI tool-calling with Knowledge Base fallback and printable Investigation Reports."
-      ],
-      "improvements": [
-        "Added domain-only input normalization (for example, example.com -> https://example.com) and three-tier access checks."
-      ],
-      "bug_fixes": [
-        "Fixed Windows TLS certificate verification and synchronized chatbot header and composer state."
-      ],
-      "security_updates": [
-        "Blocked private, loopback, link-local, and CGNAT IPs, added pinned-IP connections with TLS SNI, and 24-hour diagnostic run cleanup."
-      ]
-    },
-    {
-      "version": "1.4.0",
-      "date": "2026-12-08",
-      "title": "Service Operations & Extended Analytics",
-      "new_features": [
-        "Added Service Ops (/workspace/ops) with Problem & Known-Error tracking, Change Requests, IT Assets, and 8 Runbooks.",
-        "Added Major Incident updates, Post-Incident Reviews (PIR), and extended SLA & resolution analytics."
-      ],
-      "improvements": [
-        "Added Ruff backend lint and frontend lint checks."
-      ],
-      "bug_fixes": [],
-      "security_updates": [
-        "Enforced strict session-level isolation across problem, change, and analytics queries."
-      ]
-    },
-    {
-      "version": "1.3.0",
-      "date": "2026-12-01",
-      "title": "Log Analyzer & Smart Incident Triage",
-      "new_features": [
-        "Added AI Triage suggestions, similar incident matching, AI Log Analyzer, Incident Replay, and SLA risk estimates."
-      ],
-      "improvements": [],
-      "bug_fixes": [],
-      "security_updates": [
-        "Added redaction of tokens, keys, and email IDs on pasted logs."
-      ]
-    },
-    {
-      "version": "1.2.0",
-      "date": "2026-11-25",
-      "title": "Public Homepage, Guest Workspace & Resolve AI",
-      "new_features": [
-        "Added public homepage at '/', isolated Guest Workspace at '/workspace', and floating Resolve AI chatbot with Knowledge Base fallback.",
-        "Added /knowledge-base, /faq, /changelog, and /about pages."
-      ],
-      "improvements": [
-        "Introduced self-hosted fonts and responsive mobile navigation."
-      ],
-      "bug_fixes": [],
-      "security_updates": [
-        "Enforced guest_session_id isolation with HttpOnly cookies and CSRF tokens."
+        "Protected workspace entry with Cloudflare Turnstile verification, isolated HttpOnly guest sessions, CSRF origin checks, SSRF/private-IP blocking, and backend-only AI API keys."
       ]
     }
   ]

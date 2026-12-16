@@ -5,7 +5,7 @@ import { computeMatrixPriority, ticketCreateSchema } from "../lib/schemas";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
 
-describe("Resolvanta v2.5.0 Help Desk Schemas & UI", () => {
+describe("Resolvanta v1.0.0 Help Desk Schemas & UI", () => {
   it("computes ITIL Impact x Urgency priority matrix accurately", () => {
     expect(computeMatrixPriority("High", "High")).toBe("Critical");
     expect(computeMatrixPriority("High", "Medium")).toBe("High");

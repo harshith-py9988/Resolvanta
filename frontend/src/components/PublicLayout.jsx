@@ -54,7 +54,7 @@ export default function PublicLayout({
               style={{ background: "none", border: "none", padding: 0, cursor: "pointer" }}
               aria-label="Resolvanta Home"
             >
-              <BrandLogo variant="wordmark" dark />
+              <BrandLogo variant="wordmark" />
             </button>
 
             <nav className="site-nav-links" aria-label="Main navigation">
@@ -182,6 +182,14 @@ export default function PublicLayout({
               About
             </button>
             <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={toggleTheme}
+                aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+              >
+                {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+              </button>
               <button type="button" className="btn-lime" style={{ flex: 1 }} onClick={() => { setMobileOpen(false); onLaunchWorkspace("/workspace"); }}>
                 Launch Workspace
               </button>

@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
+import { Activity, ArrowRight, BarChart3, ShieldAlert, Ticket } from "lucide-react";
 import { apiRequest } from "../api";
 import StatusBadge from "../components/StatusBadge";
 import { navigate } from "../router";
@@ -42,22 +43,54 @@ export default function DashboardPage({ onOpenIncidents }) {
     );
   }
 
-  const kpis = [
-    { label: "Total Incidents", value: data.total_incidents },
-    { label: "Active / Open", value: cmd?.kpis?.active_incidents ?? (data.open_incidents + data.assigned_incidents + data.in_progress_incidents) },
-    { label: "Critical / Major", value: cmd?.kpis?.critical_incidents ?? 0, danger: (cmd?.kpis?.critical_incidents ?? 0) > 0 },
-    { label: "SLA Warnings", value: cmd?.kpis?.sla_warnings ?? data.overdue_incidents, danger: (cmd?.kpis?.sla_warnings ?? data.overdue_incidents) > 0 },
-    { label: "SLA Compliance", value: `${data.sla_compliance_pct}%` },
+  const activeCount = cmd?.kpis?.active_incidents ?? (data.open_incidents + data.assigned_incidents + data.in_progress_incidents);
+  const criticalCount = cmd?.kpis?.critical_incidents ?? 0;
+  const slaWarnings = cmd?.kpis?.sla_warnings ?? data.overdue_incidents;
+
+  const primaryKpis = [
+    { label: "Active / Open", value: activeCount, accent: "indigo" },
+    { label: "Critical / Major", value: criticalCount, accent: criticalCount > 0 ? "danger" : "emerald", danger: criticalCount > 0 },
+    { label: "SLA Warnings", value: slaWarnings, accent: slaWarnings > 0 ? "danger" : "emerald", danger: slaWarnings > 0 },
+    { label: "SLA Compliance", value: `${data.sla_compliance_pct}%`, accent: "emerald" },
+  ];
+
+  const secondaryTelemetry = [
+    { label: "Total Tickets", value: data.total_incidents },
     { label: "Services Up", value: cmd ? `${cmd.kpis.services_up}/${cmd.kpis.services_total}` : "0/0" },
     { label: "Open Tasks", value: cmd?.kpis?.pending_approvals ?? 0 },
-    { label: "Investigations", value: cmd?.kpis?.recent_investigations ?? 0 },
+    { label: "Diagnostic Runs", value: cmd?.kpis?.recent_investigations ?? 0 },
   ];
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+      <section className="ops-hero-banner">
+        <div>
+          <div className="mono" style={{ fontSize: "0.74rem", color: "#B9B2F5", letterSpacing: "0.06em" }}>
+            OPERATIONS COMMAND CENTER
+          </div>
+          <h2 style={{ margin: "4px 0 6px", fontSize: "1.4rem", color: "#F7F6FC" }}>
+            {activeCount} active tickets across your isolated service desk
+          </h2>
+          <p style={{ margin: 0, fontSize: "0.88rem", color: "#D4D2EA", maxWidth: 620 }}>
+            Monitor SLA health, triage queues, inspect public websites, and review live operational telemetry.
+          </p>
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+          <button type="button" className="btn-lime" onClick={onOpenIncidents}>
+            <Ticket size={15} /> Open Ticket Queue
+          </button>
+          <button type="button" className="btn btn-secondary" onClick={() => navigate("/workspace/diagnostics")}>
+            <Activity size={15} /> Run Diagnostics
+          </button>
+          <button type="button" className="btn btn-secondary" onClick={() => navigate("/workspace/analytics")}>
+            <BarChart3 size={15} /> Analytics
+          </button>
+        </div>
+      </section>
+
       <div className="kpi-grid" style={{ marginBottom: 0 }}>
-        {kpis.map((item) => (
-          <div className="kpi-card" key={item.label}>
+        {primaryKpis.map((item) => (
+          <div className={`kpi-card kpi-accent-${item.accent}`} key={item.label}>
             <div className="kpi-label">{item.label}</div>
             <div className="kpi-value" style={item.danger ? { color: "var(--danger)" } : undefined}>
               {item.value}
@@ -66,13 +99,22 @@ export default function DashboardPage({ onOpenIncidents }) {
         ))}
       </div>
 
+      <div className="telemetry-strip">
+        {secondaryTelemetry.map((t) => (
+          <div key={t.label} className="telemetry-pill">
+            <span style={{ color: "var(--text-muted)" }}>{t.label}</span>
+            <strong className="mono">{t.value}</strong>
+          </div>
+        ))}
+      </div>
+
       {cmd && (
-        <div className="form-grid">
+        <div className="ops-bento-grid">
           <div className="card">
-            <div className="toolbar" style={{ marginBottom: 8 }}>
+            <div className="toolbar" style={{ marginBottom: 10 }}>
               <h2 style={{ margin: 0, fontSize: "1rem" }}>Service Availability</h2>
               <button type="button" className="btn btn-secondary" onClick={() => navigate("/workspace/ops")}>
-                Service Ops
+                Service Ops <ArrowRight size={14} />
               </button>
             </div>
             <div className="table-wrap" tabIndex={0}>
@@ -104,11 +146,13 @@ export default function DashboardPage({ onOpenIncidents }) {
                 Diagnostics
               </button>
             </div>
-            <div className="mono" style={{ fontSize: "0.8rem", color: "var(--text-secondary)" }}>
+            <div className="mono" style={{ fontSize: "0.8rem", color: "var(--text-secondary)", padding: "8px 10px", borderRadius: 8, background: "var(--bg-page)", border: "1px solid var(--border-color)" }}>
               AI Provider: <strong>{cmd.ai_provider_status?.active_provider || "local"}</strong> ({cmd.ai_provider_status?.mode || "Local KB"})
             </div>
             <div>
-              <strong style={{ fontSize: "0.86rem" }}>SLA Warnings &amp; Critical Incidents</strong>
+              <strong style={{ fontSize: "0.86rem", display: "inline-flex", alignItems: "center", gap: 6 }}>
+                <ShieldAlert size={14} color="#6156C8" /> SLA Warnings &amp; Critical Incidents
+              </strong>
               {(cmd.sla_warning_list || []).length === 0 && (cmd.critical_list || []).length === 0 ? (
                 <p style={{ color: "var(--text-muted)", fontSize: "0.84rem", margin: "4px 0" }}>No active SLA warnings or critical outages.</p>
               ) : (
@@ -155,9 +199,9 @@ export default function DashboardPage({ onOpenIncidents }) {
                   <th>Ticket</th>
                   <th>Action</th>
                   <th>Status</th>
-                  <th>Actor</th>
+                  <th className="hide-md">Actor</th>
                   <th>Details</th>
-                  <th>Timestamp</th>
+                  <th className="hide-md">Timestamp</th>
                 </tr>
               </thead>
               <tbody>
@@ -166,9 +210,9 @@ export default function DashboardPage({ onOpenIncidents }) {
                     <td><strong>{act.ticket_number}</strong></td>
                     <td>{act.action}</td>
                     <td><StatusBadge value={act.to_status} /></td>
-                    <td>{act.actor_name}</td>
+                    <td className="hide-md">{act.actor_name}</td>
                     <td>{act.note}</td>
-                    <td>{new Date(act.created_at).toLocaleString()}</td>
+                    <td className="hide-md">{new Date(act.created_at).toLocaleString()}</td>
                   </tr>
                 ))}
               </tbody>
