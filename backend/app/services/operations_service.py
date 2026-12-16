@@ -7,7 +7,7 @@ from collections import defaultdict, deque
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.core.config import get_settings
 from app.core.security import redact_secrets, strip_url_query_fragment
@@ -30,7 +30,6 @@ from app.models.models import (
     ServiceDependency,
     ServiceHealthCheck,
 )
-from app.routers.ai import ai_status
 from app.routers.analytics import _compute_overview
 from app.services.auth_service import ActorContext
 from app.services.recovery_service import RECOVERY_ACTIONS, create_recovery_approval
@@ -41,7 +40,7 @@ def _ws_key(actor: ActorContext) -> str:
 
 
 def _scoped_incidents(db: Session, actor: ActorContext):
-    q = db.query(Incident)
+    q = db.query(Incident).options(joinedload(Incident.assignee))
     if actor.is_guest:
         return q.filter(Incident.guest_session_id == actor.guest_id)
     return q
@@ -120,16 +119,17 @@ def get_command_center(db: Session, actor: ActorContext) -> dict[str, Any]:
         if i.due_at and not i.sla_paused_at and i.due_at.replace(tzinfo=UTC) <= warn_cutoff
     ]
 
+    settings = get_settings()
     ws = _ws_key(actor)
-    services = (
-        db.query(MonitoredService).order_by(MonitoredService.id.asc()).all()
-        if get_settings().PRIVATE_LAB_PUBLIC_ENABLED
-        else []
-    )
-    ws_rows = {
-        w.service_id: w
-        for w in db.query(MonitorWorkspace).filter(MonitorWorkspace.workspace == ws).all()
-    }
+    if settings.PRIVATE_LAB_PUBLIC_ENABLED:
+        services = db.query(MonitoredService).order_by(MonitoredService.id.asc()).all()
+        ws_rows = {
+            w.service_id: w
+            for w in db.query(MonitorWorkspace).filter(MonitorWorkspace.workspace == ws).all()
+        }
+    else:
+        services = []
+        ws_rows = {}
     service_health = []
     for svc in services:
         w = ws_rows.get(svc.id)
@@ -160,7 +160,19 @@ def get_command_center(db: Session, actor: ActorContext) -> dict[str, Any]:
         else []
     )
     overview = _compute_overview(incidents)
-    st = ai_status()
+    ext_enabled = bool(
+        settings.AI_EXTERNAL_ENABLED
+        and settings.AI_PROVIDER in ("openrouter", "gemini")
+        and (
+            (settings.AI_PROVIDER == "openrouter" and settings.OPENROUTER_API_KEY)
+            or (settings.AI_PROVIDER == "gemini" and settings.GEMINI_API_KEY and settings.GEMINI_UNBILLED_PROJECT_CONFIRMED)
+        )
+    )
+    st = {
+        "configured_provider": settings.AI_PROVIDER if ext_enabled else "local",
+        "external_enabled": ext_enabled,
+        "mode": "External AI Enabled" if ext_enabled else "Local KB",
+    }
 
     return {
         "kpis": {

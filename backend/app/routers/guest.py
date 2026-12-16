@@ -104,6 +104,8 @@ def _seed_guest_samples(db: Session, guest_hash: str, guest_user: User) -> None:
         ("Request guest Wi-Fi voucher batch for client workshop", "Need 15 temporary 24-hour guest Wi-Fi passes for Tuesday training.", "Network Connectivity", "Guest Wi-Fi", "Low", "Low", "Medium", "Minor", "L1", "Service Request", "VPN & Network", "Closed", 72, 22, "Generated time-limited guest vouchers.", "Scheduled client workshop request.", "Issued 15 24-hour guest Wi-Fi passes."),
     ]
 
+    incidents = []
+    history_meta = []
     for idx, spec in enumerate(specs, start=1):
         (
             title, desc, cat, subcat, prio, imp, urg, sev, esc, ttype, qname,
@@ -114,45 +116,52 @@ def _seed_guest_samples(db: Session, guest_hash: str, guest_user: User) -> None:
         due = created + timedelta(hours=sla.resolution_hours if sla else sla_hrs)
         resolved_at = (now - timedelta(hours=max(1, age_hrs // 2))) if st in ("Resolved", "Closed") else None
         closed_at = (now - timedelta(minutes=30)) if st == "Closed" else None
-        inc = Incident(
-            ticket_number=f"GST-{short_id}-{idx:02d}",
-            guest_session_id=guest_hash,
-            title=title,
-            description=desc,
-            category=cat,
-            subcategory=subcat,
-            priority=prio,
-            impact=imp,
-            urgency=urg,
-            severity=sev,
-            escalation_level=esc,
-            ticket_type=ttype,
-            queue_name=qname,
-            status=st,
-            reporter_id=guest_user.id,
-            sla_policy_id=sla.id if sla else None,
-            due_at=due,
-            troubleshooting_notes=t_notes,
-            root_cause=r_cause,
-            resolution_summary=res_sum,
-            verification_notes="Verified with reporter." if st == "Closed" else "",
-            satisfaction_rating=5 if st == "Closed" else None,
-            created_at=created,
-            resolved_at=resolved_at,
-            closed_at=closed_at,
+        incidents.append(
+            Incident(
+                ticket_number=f"GST-{short_id}-{idx:02d}",
+                guest_session_id=guest_hash,
+                title=title,
+                description=desc,
+                category=cat,
+                subcategory=subcat,
+                priority=prio,
+                impact=imp,
+                urgency=urg,
+                severity=sev,
+                escalation_level=esc,
+                ticket_type=ttype,
+                queue_name=qname,
+                status=st,
+                reporter_id=guest_user.id,
+                sla_policy_id=sla.id if sla else None,
+                due_at=due,
+                troubleshooting_notes=t_notes,
+                root_cause=r_cause,
+                resolution_summary=res_sum,
+                verification_notes="Verified with reporter." if st == "Closed" else "",
+                satisfaction_rating=5 if st == "Closed" else None,
+                created_at=created,
+                resolved_at=resolved_at,
+                closed_at=closed_at,
+            )
         )
-        db.add(inc)
-        db.flush()
-        db.add(
+        history_meta.append((st, ttype, qname))
+
+    db.add_all(incidents)
+    db.flush()
+    db.add_all(
+        [
             IncidentHistory(
                 incident_id=inc.id,
                 actor_id=guest_user.id,
                 from_status=None,
-                to_status=inc.status,
+                to_status=st,
                 action="GUEST_SEEDED",
                 note=f"Seeded {ttype} in {qname} queue.",
             )
-        )
+            for inc, (st, ttype, qname) in zip(incidents, history_meta, strict=True)
+        ]
+    )
 
 
 @router.get("/session")

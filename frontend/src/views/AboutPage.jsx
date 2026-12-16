@@ -43,9 +43,32 @@ export default function AboutPage({ onLaunchWorkspace }) {
         </div>
       </div>
 
+      <div className="band-grid" style={{ marginBottom: 28 }}>
+        <div className="dark-card" id="privacy">
+          <h3>Privacy Policy</h3>
+          <p>
+            Resolvanta requires no account, email, or personal details. Guest sessions use random
+            HttpOnly cookies that expire automatically, and external AI prompts are sanitised before leaving the backend.
+          </p>
+        </div>
+        <div className="dark-card" id="terms">
+          <h3>Terms of Use</h3>
+          <p>
+            Resolvanta is an educational IT Service Desk and read-only public website diagnostics platform.
+            Practice tickets use synthetic data, and public checks must only target authorised public websites.
+          </p>
+        </div>
+        <div className="dark-card" id="security">
+          <h3>Security Controls</h3>
+          <p>
+            Protected by Cloudflare Turnstile entry checks, CSRF (session-bound origin/token validation),
+            SSRF protection (blocking private/internal IPs), SLA tracking, and no admin access for guests.
+          </p>
+        </div>
+      </div>
+
       <p style={{ color: "var(--silver-sage)", fontSize: "0.9rem", marginBottom: 20 }}>
-        Built by <strong style={{ color: "var(--cloud-white)" }}>Harshith</strong> &bull; &copy; 2026
-        Harshith &bull; Licensed under the MIT License.
+        &copy; 2026 Harshith &bull; Licensed under the MIT License.
       </p>
 
       <button type="button" className="btn-lime" onClick={() => onLaunchWorkspace("/workspace")}>

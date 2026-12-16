@@ -34,9 +34,12 @@ const INITIAL_BOT_MSG = {
 const ALL_REASONING = ["Instant", "Medium", "High", "Extra High"];
 
 const FALLBACK_EXPLANATIONS = {
+  verification_required: "Launch Workspace and complete the Cloudflare check to use external AI; answered with Local KB.",
   external_disabled: "External AI is disabled in backend settings; answered locally.",
   local_provider_selected: "Local KB selected; external providers were not called.",
   missing_configuration: "Selected provider is missing an API key or model configuration.",
+  free_tier_unverified: "Gemini free-tier project confirmation is not enabled in backend settings; answered with Local KB.",
+  free_catalog_unavailable: "Could not load free-tier model list from provider; answered with Local KB.",
   invalid_credentials: "Provider rejected API credentials; answered with Local KB.",
   payment_required: "Provider requires paid credits; billing is never enabled automatically.",
   quota_exhausted: "Provider rate/quota limit reached; answered with Local KB.",

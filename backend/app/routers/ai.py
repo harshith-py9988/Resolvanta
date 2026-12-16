@@ -170,15 +170,18 @@ def ai_chat(
                 raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Incident not found.")
             check_incident_access(incident, actor)
 
+        turnstile_gated = actor is None and settings.TURNSTILE_ENABLED
         result = generate_ai_reply(
             db,
             payload.message,
             incident,
-            provider_choice="local" if actor is None and settings.TURNSTILE_ENABLED else payload.provider,
+            provider_choice="local" if turnstile_gated else payload.provider,
             model_choice=payload.model,
             reasoning_level=payload.reasoning,
             history=[{"role": h.role, "content": h.content} for h in payload.history],
         )
+        if turnstile_gated and payload.provider != "local" and result.get("mode") == "local_kb_fallback" and not result.get("fallback_reason"):
+            result["fallback_reason"] = "verification_required"
     finally:
         with _IN_FLIGHT_LOCK:
             _IN_FLIGHT_HASHES.pop(dedup_key, None)

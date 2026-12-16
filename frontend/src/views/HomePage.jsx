@@ -18,7 +18,7 @@ import { navigate } from "../router";
 const FAQ_PREVIEW = [
   {
     q: "Do I need an account to test Resolvanta?",
-    a: "No. Clicking Launch Workspace passes a quick Cloudflare Turnstile verification check and creates an isolated anonymous guest session—no sign-up or personal data required.",
+    a: "No. When you click Launch Workspace, a quick Cloudflare check runs and creates an isolated anonymous guest session—no sign-up or personal data required.",
   },
   {
     q: "Do diagnostic checks run commands on my computer?",
@@ -26,11 +26,11 @@ const FAQ_PREVIEW = [
   },
   {
     q: "How does Resolve AI handle privacy and external AI providers?",
-    a: "Resolve AI supports Local KB (offline), OpenRouter free-tier, and Google Gemini free-tier models. Greetings stay local, technical prompts are sanitized, and any provider error falls back cleanly to Local KB.",
+    a: "Resolve AI supports Local KB (offline), OpenRouter free-tier, and Google Gemini free-tier models. Greetings stay local, technical prompts are sanitised, and any provider error falls back cleanly to Local KB.",
   },
   {
-    q: "How are Live Diagnostics secured across public websites?",
-    a: "Tier 0 runs read-only GET/HEAD checks on validated public sites in an isolated worker (10s timeout, 1 MB cap, no cookies/JS) while blocking private/internal IPs and unsafe redirects. Advanced API and browser checks require verified domain ownership.",
+    q: "What do SLA, SSRF, and CSRF mean in Resolvanta?",
+    a: "SLA (Service Level Agreement) sets target resolution times by priority. SSRF (Server-Side Request Forgery) protection blocks public website checks from reaching private/internal IPs. CSRF (Cross-Site Request Forgery) checks verify that state-changing requests come only from your active session.",
   },
 ];
 
@@ -40,12 +40,12 @@ const SHOWCASE_TABS = [
     step: "01",
     label: "Incident Triage & Queues",
     summary: "Route tickets across 6 L1/L2 queues with SLA pause/breach tracking.",
-    tag: "INC-2026-0001 • HIGH PRIORITY • IN PROGRESS",
+    tag: "SAMPLE TICKET • INC-2026-0001 • HIGH PRIORITY • RESOLVED",
     title: "Unable to access websites despite being connected to Wi-Fi",
     desc: "Track every step from initial symptom report to verified root cause and SLA-compliant closure.",
     ctaLabel: "Try in Guest Workspace",
     ctaAction: (onLaunch) => onLaunch("/workspace/incidents"),
-    terminal: `Queue:        VPN & Network\nStatus:       In Progress\nCategory:     Network Connectivity / DNS\nSLA Target:   8 hours\nRoot Cause:   Stale static DNS server 10.99.99.50 unreachable\nResolution:   Switched Wi-Fi DNS to DHCP + ipconfig /flushdns\nVerification: nslookup example.com returns valid A record`,
+    terminal: `Queue:        VPN & Network\nStatus:       Resolved (1h 40m — within 8h SLA)\nCategory:     Network Connectivity / DNS\nTimeline:     Opened 09:00 → Diagnosed 09:35 → Resolved 10:40\nRoot Cause:   Stale static DNS server 10.99.99.50 unreachable\nResolution:   Switched Wi-Fi DNS to DHCP + ipconfig /flushdns\nVerification: nslookup example.com returns valid A record`,
   },
   {
     id: "terminal",
@@ -119,8 +119,8 @@ export default function HomePage({ onLaunchWorkspace, onOpenAi }) {
               <div className="hero-stat-label">L1 / L2 Escalation Routing</div>
             </div>
             <div className="hero-stat-item">
-              <div className="hero-stat-num">100% Isolated</div>
-              <div className="hero-stat-label">Turnstile + CSRF + SSRF Safe</div>
+              <div className="hero-stat-num">Isolated guest sessions</div>
+              <div className="hero-stat-label">Turnstile + CSRF + SSRF protection</div>
             </div>
           </div>
         </div>
@@ -131,7 +131,7 @@ export default function HomePage({ onLaunchWorkspace, onOpenAi }) {
         <div className="site-container">
           <div className="section-head">
             <span className="section-eyebrow">WORKFLOW SPOTLIGHT</span>
-            <h2>Built for real-world service desk investigations</h2>
+            <h2>Built for real-world IT Service Desk investigations</h2>
             <p>See how ticket triage, public website checks, and Resolve AI work together.</p>
           </div>
 
@@ -179,7 +179,7 @@ export default function HomePage({ onLaunchWorkspace, onOpenAi }) {
         <div className="site-container">
           <div className="section-head">
             <span className="section-eyebrow">CORE MODULES</span>
-            <h2>Everything needed for end-to-end IT support</h2>
+            <h2>Core tools for daily IT support</h2>
             <p>Six integrated modules backed by TiDB/MariaDB and strict security controls.</p>
           </div>
 
@@ -201,7 +201,7 @@ export default function HomePage({ onLaunchWorkspace, onOpenAi }) {
               <h3>Isolated Guest Workspace</h3>
               <p>
                 Verify via Cloudflare Turnstile and test the full workflow immediately with HttpOnly cookies,
-                CSRF protection, and zero admin exposure.
+                CSRF protection, and no admin access for guests.
               </p>
             </div>
             <div className="dark-card">
@@ -239,10 +239,10 @@ export default function HomePage({ onLaunchWorkspace, onOpenAi }) {
                 <BarChart3 size={20} />
               </div>
               <div>
-                <h3>SQL Analytics &amp; Portfolio CSV Exports</h3>
+                <h3>SQL Analytics &amp; CSV Exports</h3>
                 <p>
                   Track live SLA compliance, resolution rate, queue distribution, and average resolution time,
-                  and export formula-sanitized CSV reports ready for Excel and Power BI.
+                  and export formula-sanitised CSV reports ready for Excel and Power BI.
                 </p>
               </div>
             </div>
@@ -266,13 +266,13 @@ export default function HomePage({ onLaunchWorkspace, onOpenAi }) {
                 </ul>
               </div>
               <div style={{ marginBottom: 18 }}>
-                <strong style={{ fontSize: "0.85rem", color: "var(--indigo)" }}>Security Preserved</strong>
+                <strong style={{ fontSize: "0.85rem", color: "var(--indigo)" }}>Security</strong>
                 <ul className="release-list">
                   {latest.security_updates.map((s, i) => <li key={i}>{s}</li>)}
                 </ul>
               </div>
               <button type="button" className="btn-outline-dark" onClick={() => navigate("/changelog")}>
-                View Full Changelog <ArrowRight size={15} />
+                What&apos;s New <ArrowRight size={15} />
               </button>
             </div>
 
@@ -314,7 +314,7 @@ export default function HomePage({ onLaunchWorkspace, onOpenAi }) {
             <CheckCircle2 size={28} color="#B9B2F5" style={{ marginBottom: 10 }} />
             <h2>Ready to investigate your first incident?</h2>
             <p>
-              Launch the isolated Guest Workspace in one click — 26 practice tickets, live diagnostics,
+              Launch the isolated Guest Workspace — 26 practice tickets, live diagnostics,
               and Resolve AI with no sign-up required.
             </p>
             <button

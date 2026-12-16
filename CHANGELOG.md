@@ -1,5 +1,9 @@
 # Changelog — Resolvanta
 
+## v1.0.1 — Speed, Copy & Trust Links Update (2026-12-16)
+- **Performance**: Batch-seeded 26 guest tickets in one transaction (`604ms -> 341ms`), removed live OpenRouter catalog fetching from `get_command_center` (`1630ms -> 31ms`), and reused Turnstile `httpx.Client` (`2282ms -> 403ms` total guest entry).
+- **Copy & Footer**: Updated sample ticket (`INC-2026-0001` Resolved), standardised `IT Service Desk` / `What's New` / `sanitised` / `CSV Exports`, added Privacy, Terms, and Security sections on `/about` with footer links, and removed duplicate footer links.
+
 ## v1.0.0 — Fresh Product Release (2026-12-16)
 - **Visual System**: Retired the v2.5.5 design for a Porcelain (`#F7F6FC`), Midnight Ink (`#161B2B`), Royal Indigo (`#6156C8`), Soft Lavender (`#B9B2F5`), Slate (`#667085`), and Emerald (`#16866D`) palette with `Outfit`, `Plus Jakarta Sans`, and `DM Sans` typography.
 - **Redesigned Layouts**: Centered editorial hero + metric strip, vertical-rail workflow spotlight, asymmetric bento capabilities, split Turnstile security gateway, Operations Command Center banner/bento, and full-screen mobile / expandable desktop Resolve AI.

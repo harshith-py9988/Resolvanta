@@ -5,7 +5,7 @@ import { ChevronDown } from "lucide-react";
 const FAQS = [
   {
     q: "Do I need an account to use Resolvanta?",
-    a: "No. When you click Launch Workspace, Cloudflare Turnstile checks that you are a real visitor and creates a private guest session for your browser. No email, password, or sign-up is needed.",
+    a: "When you click Launch Workspace, a quick Cloudflare check runs and creates a private guest session for your browser. No email, password, or sign-up is needed.",
   },
   {
     q: "Can another visitor see my tickets or reports?",
@@ -62,7 +62,7 @@ export default function FaqPage() {
                   }}
                 />
               </button>
-              {open && <div className="faq-body">{item.a}</div>}
+              {open && <div className="faq-answer">{item.a}</div>}
             </div>
           );
         })}

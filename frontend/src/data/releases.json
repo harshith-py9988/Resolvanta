@@ -1,13 +1,32 @@
 {
-  "currentVersion": "1.0.0",
+  "currentVersion": "1.0.1",
   "releases": [
+    {
+      "version": "1.0.1",
+      "date": "2026-12-16",
+      "title": "Faster Workspace Startup, Copy Consistency & Footer Trust Links",
+      "new_features": [
+        "Batch-seeded all 26 guest practice tickets and history records in a single transaction, and removed live AI catalog fetching from the Command Center summary for much faster workspace loading.",
+        "Added Privacy, Terms, and Security sections on the About page and linked them directly in the footer."
+      ],
+      "improvements": [
+        "Standardised IT Service Desk, What's New, sanitised CSV exports, and brief SLA, SSRF, and CSRF explanations across public pages.",
+        "Updated the homepage sample ticket (INC-2026-0001) to show Resolved status with a matching 8-hour SLA timeline."
+      ],
+      "bug_fixes": [
+        "Fixed FAQ answer styling class and removed duplicate Guest Workspace links from the footer."
+      ],
+      "security_updates": [
+        "Preserved Cloudflare Turnstile entry checks, CSRF origin/token checks, SSRF protection, and guest workspace isolation."
+      ]
+    },
     {
       "version": "1.0.0",
       "date": "2026-12-16",
       "title": "Resolvanta v1.0.0 — Modern IT Service Desk, Live Diagnostics & Resolve AI",
       "new_features": [
-        "Launched the Porcelain and Midnight Ink design system with Royal Indigo, Soft Lavender, and Emerald accents, Outfit branding, Plus Jakarta Sans headings, and DM Sans body typography.",
-        "Complete IT Help Desk with 6 technician queues, Service Request and Incident ticket types, Impact × Urgency SLA priority matrix, L1/L2 escalation, and 26 practice tickets per guest session.",
+        "Updated colours and fonts across the public website and workspace.",
+        "Complete IT Service Desk with 6 technician queues, Service Request and Incident ticket types, Impact × Urgency SLA priority matrix, L1/L2 escalation, and 26 practice tickets per guest session.",
         "Safe public website diagnostics (DNS, HTTP, SSL/TLS, redirects, and headers) in an isolated worker, searchable Knowledge Base, SQL-backed Analytics with CSV exports, and Resolve AI (full-screen on mobile, expandable on desktop) with Local KB fallback."
       ],
       "improvements": [
@@ -18,7 +37,7 @@
         "Standardised Light and Dark theme contrast across all public pages, navigation bars, and workspace views."
       ],
       "security_updates": [
-        "Protected workspace entry with Cloudflare Turnstile verification, isolated HttpOnly guest sessions, CSRF origin checks, SSRF/private-IP blocking, and backend-only AI API keys."
+        "Protected workspace entry with Cloudflare Turnstile verification, isolated HttpOnly guest sessions, CSRF origin checks, SSRF protection, and backend-only AI API keys."
       ]
     }
   ]

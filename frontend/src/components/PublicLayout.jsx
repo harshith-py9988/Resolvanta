@@ -83,7 +83,7 @@ export default function PublicLayout({
                     </button>
                     <button type="button" className="dropdown-item" onClick={() => { setOpenMenu(null); onLaunchWorkspace("/workspace/analytics"); }}>
                       <strong>Service Analytics</strong>
-                      <span className="dropdown-item-desc">Live metrics &amp; sanitized CSV export</span>
+                      <span className="dropdown-item-desc">Live metrics &amp; sanitised CSV export</span>
                     </button>
                     <button type="button" className="dropdown-item" onClick={() => { setOpenMenu(null); onLaunchWorkspace("/workspace"); }}>
                       <strong>Guest Workspace</strong>
@@ -220,13 +220,15 @@ export default function PublicLayout({
             <div className="footer-heading">Resources</div>
             <button type="button" className="footer-link" onClick={() => go("/knowledge-base")}>Knowledge Base</button>
             <button type="button" className="footer-link" onClick={() => go("/faq")}>FAQ</button>
-            <button type="button" className="footer-link" onClick={() => go("/changelog")}>Release Notes</button>
+            <button type="button" className="footer-link" onClick={() => go("/changelog")}>What&apos;s New</button>
+            <button type="button" className="footer-link" onClick={() => go("/about")}>About Resolvanta</button>
           </div>
           <div>
-            <div className="footer-heading">Project</div>
-            <button type="button" className="footer-link" onClick={() => go("/about")}>About Resolvanta</button>
-            <button type="button" className="footer-link" onClick={() => onLaunchWorkspace("/workspace")}>Guest Workspace</button>
-            <button type="button" className="footer-link" onClick={onOpenWhatsNew}>What&apos;s New Modal</button>
+            <div className="footer-heading">Trust &amp; Legal</div>
+            <button type="button" className="footer-link" onClick={() => go("/about#privacy")}>Privacy</button>
+            <button type="button" className="footer-link" onClick={() => go("/about#terms")}>Terms</button>
+            <button type="button" className="footer-link" onClick={() => go("/about#security")}>Security</button>
+            <button type="button" className="footer-link" onClick={onOpenWhatsNew}>What&apos;s New</button>
           </div>
         </div>
 
@@ -243,7 +245,7 @@ export default function PublicLayout({
               v{releasesData.currentVersion}
             </button>
           </div>
-          <div>&copy; 2026 Harshith &bull; Built by Harshith &bull; MIT License</div>
+          <div>&copy; 2026 Harshith &bull; MIT License</div>
         </div>
       </footer>
     </div>
