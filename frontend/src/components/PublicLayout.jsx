@@ -228,14 +228,11 @@ export default function PublicLayout({
             <button type="button" className="footer-link" onClick={() => go("/about#privacy")}>Privacy</button>
             <button type="button" className="footer-link" onClick={() => go("/about#terms")}>Terms</button>
             <button type="button" className="footer-link" onClick={() => go("/about#security")}>Security</button>
-            <button type="button" className="footer-link" onClick={onOpenWhatsNew}>What&apos;s New</button>
           </div>
         </div>
 
         <div className="footer-bottom">
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <span className="mono" style={{ color: "var(--seafoam)" }}>● ISOLATED GUEST WORKSPACE</span>
-            <span>|</span>
             <button
               type="button"
               className="footer-link mono"

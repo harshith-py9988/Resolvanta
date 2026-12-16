@@ -20,8 +20,7 @@ export default function ReleaseNotesPage() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <div className="alert-info">
-        <strong>Current Version:</strong> <span className="mono">v{releasesData.currentVersion}</span> — All
-        release notes reflect verified local changes only.
+        <strong>Current Version:</strong> <span className="mono">v{releasesData.currentVersion}</span>
       </div>
 
       {releasesData.releases.map((rel) => (

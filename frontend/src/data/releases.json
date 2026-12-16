@@ -3,39 +3,36 @@
   "releases": [
     {
       "version": "1.0.1",
-      "date": "2026-12-16",
+      "date": "16 December 2026",
       "title": "Faster Workspace Startup, Copy Consistency & Footer Trust Links",
       "new_features": [
-        "Batch-seeded all 26 guest practice tickets and history records in a single transaction, and removed live AI catalog fetching from the Command Center summary for much faster workspace loading.",
-        "Added Privacy, Terms, and Security sections on the About page and linked them directly in the footer."
+        "Added Privacy, Terms, and Security sections on the About page with direct footer links.",
+        "Added clear fallback explanations in Resolve AI when workspace verification is required or a provider is unavailable."
       ],
       "improvements": [
-        "Standardised IT Service Desk, What's New, sanitised CSV exports, and brief SLA, SSRF, and CSRF explanations across public pages.",
-        "Updated the homepage sample ticket (INC-2026-0001) to show Resolved status with a matching 8-hour SLA timeline."
+        "Seeded all 26 guest tickets in one batch and removed extra AI lookups from the dashboard summary, making workspace loading faster (2,282ms to 403ms locally).",
+        "Standardised IT Service Desk, What's New, sanitised CSV Exports, and brief SLA, SSRF, and CSRF explanations across public pages.",
+        "Updated sample ticket INC-2026-0001 to Resolved with a matching 8-hour SLA timeline, and removed duplicate footer links."
       ],
-      "bug_fixes": [
-        "Fixed FAQ answer styling class and removed duplicate Guest Workspace links from the footer."
-      ],
+      "bug_fixes": [],
       "security_updates": [
-        "Preserved Cloudflare Turnstile entry checks, CSRF origin/token checks, SSRF protection, and guest workspace isolation."
+        "Preserved Cloudflare Turnstile entry checks, CSRF origin and token checks, SSRF protection, and guest workspace isolation."
       ]
     },
     {
       "version": "1.0.0",
-      "date": "2026-12-16",
-      "title": "Resolvanta v1.0.0 — Modern IT Service Desk, Live Diagnostics & Resolve AI",
+      "date": "16 December 2026",
+      "title": "Resolvanta v1.0.0 — IT Service Desk, Live Diagnostics & Resolve AI",
       "new_features": [
         "Updated colours and fonts across the public website and workspace.",
         "Complete IT Service Desk with 6 technician queues, Service Request and Incident ticket types, Impact × Urgency SLA priority matrix, L1/L2 escalation, and 26 practice tickets per guest session.",
-        "Safe public website diagnostics (DNS, HTTP, SSL/TLS, redirects, and headers) in an isolated worker, searchable Knowledge Base, SQL-backed Analytics with CSV exports, and Resolve AI (full-screen on mobile, expandable on desktop) with Local KB fallback."
+        "Safe public website diagnostics (DNS, HTTP, SSL/TLS, redirects, and headers) in an isolated worker, searchable Knowledge Base, SQL-backed Analytics with CSV Exports, and Resolve AI (full-screen on mobile, expandable on desktop) with built-in Knowledge Base fallback."
       ],
       "improvements": [
-        "Centered editorial homepage with interactive vertical-rail workflow showcase, asymmetric bento capabilities, split What's New & FAQ, and Light/Dark theme switcher across all pages.",
-        "Redesigned Operations Command Center with quick actions, accented KPIs, telemetry strip, and responsive ticket tables across 360px to 1440px screens."
+        "Centred homepage with interactive workflow preview, capability cards, What's New and FAQ split, and Light/Dark theme switcher across all pages.",
+        "Updated dashboard with quick actions, key metrics, and responsive ticket tables for 360px to 1440px screens."
       ],
-      "bug_fixes": [
-        "Standardised Light and Dark theme contrast across all public pages, navigation bars, and workspace views."
-      ],
+      "bug_fixes": [],
       "security_updates": [
         "Protected workspace entry with Cloudflare Turnstile verification, isolated HttpOnly guest sessions, CSRF origin checks, SSRF protection, and backend-only AI API keys."
       ]

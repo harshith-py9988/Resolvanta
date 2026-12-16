@@ -47,22 +47,29 @@ export default function AboutPage({ onLaunchWorkspace }) {
         <div className="dark-card" id="privacy">
           <h3>Privacy Policy</h3>
           <p>
-            Resolvanta requires no account, email, or personal details. Guest sessions use random
-            HttpOnly cookies that expire automatically, and external AI prompts are sanitised before leaving the backend.
+            No account, email, or personal details are collected. Guest workspaces store a random
+            HttpOnly session cookie, 26 synthetic tickets, diagnostic summaries, and chat audit entries
+            scoped to your session for 24 hours (or until you click Reset Guest Workspace). Cloudflare
+            Turnstile verifies human entry, and optional OpenRouter/Gemini requests send only a
+            general fixed IT support topic—never personal data, ticket fields, or raw logs.
           </p>
         </div>
         <div className="dark-card" id="terms">
           <h3>Terms of Use</h3>
           <p>
-            Resolvanta is an educational IT Service Desk and read-only public website diagnostics platform.
-            Practice tickets use synthetic data, and public checks must only target authorised public websites.
+            Resolvanta is an educational IT Service Desk and read-only public website diagnostics
+            platform. Practice tickets use synthetic data, and website checks must only target
+            authorised public websites.
           </p>
         </div>
         <div className="dark-card" id="security">
-          <h3>Security Controls</h3>
+          <h3>Security Controls &amp; Limitations</h3>
           <p>
-            Protected by Cloudflare Turnstile entry checks, CSRF (session-bound origin/token validation),
-            SSRF protection (blocking private/internal IPs), SLA tracking, and no admin access for guests.
+            Protected by Cloudflare Turnstile entry checks, CSRF (session-bound token and origin
+            validation), SSRF protection (blocking private/internal IPs on public website checks),
+            SLA target tracking, sanitised CSV exports, and no admin access for guests. Limitations:
+            public Resolve AI stays on the built-in Knowledge Base until Turnstile verification, and
+            external AI relies on third-party free-tier availability.
           </p>
         </div>
       </div>

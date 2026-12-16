@@ -17,7 +17,7 @@ import { QueryProvider } from "../components/QueryProvider";
 export const metadata = {
   title: "Resolvanta — IT Service Desk, Ticketing Queues & Live Diagnostics",
   description:
-    "Resolvanta v1.0.0: Modern IT Help Desk with technician queues, SLA tracking, public website diagnostics, Knowledge Base, and Resolve AI.",
+    "Resolvanta is an IT Service Desk platform with technician queues, SLA tracking, public website diagnostics, a built-in Knowledge Base, and Resolve AI.",
   icons: {
     icon: "/favicon.svg",
   },

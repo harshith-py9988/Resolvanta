@@ -18,19 +18,19 @@ import { navigate } from "../router";
 const FAQ_PREVIEW = [
   {
     q: "Do I need an account to test Resolvanta?",
-    a: "No. When you click Launch Workspace, a quick Cloudflare check runs and creates an isolated anonymous guest session—no sign-up or personal data required.",
+    a: "When you click Launch Workspace, a quick Cloudflare check runs. It creates an isolated anonymous guest session with no sign-up or personal data required.",
   },
   {
-    q: "Do diagnostic checks run commands on my computer?",
-    a: "No. Resolvanta only runs safe, read-only web checks (DNS, HTTP, and TLS) on public websites from an isolated server worker. It never runs commands on your device.",
+    q: "How are website checks protected?",
+    a: "SSRF (Server-Side Request Forgery) protection blocks public website checks from reaching private or internal IPs. Checks run read-only GET/HEAD requests in an isolated worker with a 10-second timeout and 1 MB limit, and never run commands on your computer.",
   },
   {
     q: "How does Resolve AI handle privacy and external AI providers?",
-    a: "Resolve AI supports Local KB (offline), OpenRouter free-tier, and Google Gemini free-tier models. Greetings stay local, technical prompts are sanitised, and any provider error falls back cleanly to Local KB.",
+    a: "Resolve AI uses the built-in Knowledge Base by default, with optional OpenRouter and Google Gemini free-tier models after workspace verification. Technical prompts are sanitised and any provider error falls back to the built-in Knowledge Base.",
   },
   {
-    q: "What do SLA, SSRF, and CSRF mean in Resolvanta?",
-    a: "SLA (Service Level Agreement) sets target resolution times by priority. SSRF (Server-Side Request Forgery) protection blocks public website checks from reaching private/internal IPs. CSRF (Cross-Site Request Forgery) checks verify that state-changing requests come only from your active session.",
+    q: "What do SLA and CSRF mean in Resolvanta?",
+    a: "SLA (Service Level Agreement) sets target resolution times by ticket priority. CSRF (Cross-Site Request Forgery) protection checks session-bound tokens and request origins so only your active session can update records.",
   },
 ];
 
@@ -42,10 +42,10 @@ const SHOWCASE_TABS = [
     summary: "Route tickets across 6 L1/L2 queues with SLA pause/breach tracking.",
     tag: "SAMPLE TICKET • INC-2026-0001 • HIGH PRIORITY • RESOLVED",
     title: "Unable to access websites despite being connected to Wi-Fi",
-    desc: "Track every step from initial symptom report to verified root cause and SLA-compliant closure.",
-    ctaLabel: "Try in Guest Workspace",
+    desc: "Track every step from initial symptom report to verified root cause and SLA tracking.",
+    ctaLabel: "Launch Workspace",
     ctaAction: (onLaunch) => onLaunch("/workspace/incidents"),
-    terminal: `Queue:        VPN & Network\nStatus:       Resolved (1h 40m — within 8h SLA)\nCategory:     Network Connectivity / DNS\nTimeline:     Opened 09:00 → Diagnosed 09:35 → Resolved 10:40\nRoot Cause:   Stale static DNS server 10.99.99.50 unreachable\nResolution:   Switched Wi-Fi DNS to DHCP + ipconfig /flushdns\nVerification: nslookup example.com returns valid A record`,
+    terminal: `Sample ticket: INC-2026-0001\nQueue:         VPN & Network\nStatus:        Resolved (1h 40m — within 8h SLA)\nTimeline:      Opened 09:00 → Diagnosed 09:35 → Resolved 10:40\nRoot Cause:    Stale static DNS server 10.99.99.50 unreachable\nResolution:    Switched Wi-Fi DNS to DHCP + ipconfig /flushdns\nVerification:  nslookup example.com returns valid A record; user confirmed websites open`,
   },
   {
     id: "terminal",
@@ -63,13 +63,13 @@ const SHOWCASE_TABS = [
     id: "ai",
     step: "03",
     label: "Resolve AI Guidance",
-    summary: "Local KB fallback paired with optional OpenRouter and Gemini free-tier models.",
-    tag: "LOCAL KB FALLBACK READY",
+    summary: "Built-in Knowledge Base fallback paired with optional OpenRouter and Gemini free-tier models.",
+    tag: "BUILT-IN KNOWLEDGE BASE READY",
     title: "Context-aware troubleshooting guidance",
-    desc: "Resolve AI answers support questions using the Knowledge Base first, with optional OpenRouter and Gemini free-tier models when enabled.",
+    desc: "Resolve AI answers support questions using the built-in Knowledge Base first, with optional OpenRouter and Gemini free-tier models when enabled.",
     ctaLabel: "Open Resolve AI Chat",
     ctaAction: (_onLaunch, onOpenAi) => onOpenAi(),
-    terminal: `[Mode: local_kb_fallback]\nRecommended Knowledge Base Guidance:\n- Resolving DNS Failures When Connected to Wi-Fi\n  1. Run ipconfig /all to inspect assigned DNS server.\n  2. Ping 8.8.8.8 to isolate Layer 3 vs DNS.\n  3. Switch DNS to DHCP and run ipconfig /flushdns.`,
+    terminal: `[Built-in Knowledge Base]\nRecommended Guidance:\n- Resolving DNS Failures When Connected to Wi-Fi\n  1. Run ipconfig /all to inspect assigned DNS server.\n  2. Ping 8.8.8.8 to isolate Layer 3 vs DNS.\n  3. Switch DNS to DHCP and run ipconfig /flushdns.`,
   },
 ];
 
@@ -88,9 +88,9 @@ export default function HomePage({ onLaunchWorkspace, onOpenAi }) {
             <Sparkles size={13} />
             <span>v{releasesData.currentVersion} • Login-Free Guest Workspace</span>
           </div>
-          <h1 className="hero-title">Resolve incidents faster with live evidence.</h1>
+          <h1 className="hero-title">Resolve incidents with live evidence.</h1>
           <p className="hero-sub">
-            A modern IT Service Desk for technician queues, service requests, safe public website
+            An IT Service Desk for technician queues, service requests, safe public website
             diagnostics, AI-assisted triage, and SQL-backed SLA analytics.
           </p>
           <div className="hero-ctas">
@@ -116,7 +116,7 @@ export default function HomePage({ onLaunchWorkspace, onOpenAi }) {
             </div>
             <div className="hero-stat-item">
               <div className="hero-stat-num">6 Queues</div>
-              <div className="hero-stat-label">L1 / L2 Escalation Routing</div>
+              <div className="hero-stat-label">L1/L2 Escalation Routing</div>
             </div>
             <div className="hero-stat-item">
               <div className="hero-stat-num">Isolated guest sessions</div>
@@ -131,7 +131,7 @@ export default function HomePage({ onLaunchWorkspace, onOpenAi }) {
         <div className="site-container">
           <div className="section-head">
             <span className="section-eyebrow">WORKFLOW SPOTLIGHT</span>
-            <h2>Built for real-world IT Service Desk investigations</h2>
+            <h2>Practise service desk investigations</h2>
             <p>See how ticket triage, public website checks, and Resolve AI work together.</p>
           </div>
 
@@ -180,7 +180,7 @@ export default function HomePage({ onLaunchWorkspace, onOpenAi }) {
           <div className="section-head">
             <span className="section-eyebrow">CORE MODULES</span>
             <h2>Core tools for daily IT support</h2>
-            <p>Six integrated modules backed by TiDB/MariaDB and strict security controls.</p>
+            <p>Six integrated modules backed by a relational database and strict security controls.</p>
           </div>
 
           <div className="bento-grid">
@@ -220,8 +220,8 @@ export default function HomePage({ onLaunchWorkspace, onOpenAi }) {
               </div>
               <h3>Resolve AI Assistant</h3>
               <p>
-                Full-screen mobile chat and expandable desktop panel with Local KB fallback plus optional
-                OpenRouter and Gemini free-tier models.
+                Full-screen mobile chat and expandable desktop panel with built-in Knowledge Base fallback
+                plus optional OpenRouter and Gemini free-tier models.
               </p>
             </div>
             <div className="dark-card">
@@ -256,13 +256,14 @@ export default function HomePage({ onLaunchWorkspace, onOpenAi }) {
           <div className="split-release-faq">
             <div className="dark-card release-highlight">
               <div className="mono" style={{ fontSize: "0.76rem", color: "var(--indigo)", fontWeight: 600 }}>
-                FRESH RELEASE • v{latest.version} ({latest.date})
+                WHAT&apos;S NEW • v{latest.version} ({latest.date})
               </div>
               <h2 style={{ fontSize: "1.45rem", margin: "8px 0 14px" }}>{latest.title}</h2>
               <div style={{ marginBottom: 14 }}>
-                <strong style={{ fontSize: "0.85rem", color: "var(--emerald)" }}>What Changed</strong>
+                <strong style={{ fontSize: "0.85rem", color: "var(--emerald)" }}>Summary</strong>
                 <ul className="release-list">
-                  {latest.new_features.map((f, i) => <li key={i}>{f}</li>)}
+                  <li>Faster guest workspace startup and dashboard loading.</li>
+                  <li>Updated sample ticket timeline, footer trust links, and Resolve AI fallback messages.</li>
                 </ul>
               </div>
               <div style={{ marginBottom: 18 }}>

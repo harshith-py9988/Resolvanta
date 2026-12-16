@@ -78,7 +78,7 @@ export default function App() {
 
   useEffect(() => {
     const titles = {
-      "/": "Resolvanta — IT Help Desk, Ticketing Queues & Live Diagnostics",
+      "/": "Resolvanta — IT Service Desk, Ticketing Queues & Live Diagnostics",
       "/knowledge-base": "Resolvanta — Knowledge Base",
       "/faq": "Resolvanta — FAQ",
       "/changelog": "Resolvanta — What's New",
@@ -552,7 +552,7 @@ export default function App() {
       publicInner = (
         <div className="site-container" style={{ padding: "40px 24px", maxWidth: 920 }}>
           <h1 style={{ fontSize: "1.85rem", color: "var(--cloud-white)", marginBottom: 16 }}>
-            Product Updates &amp; Release Notes
+            What&apos;s New
           </h1>
           <ReleaseNotesPage />
         </div>
